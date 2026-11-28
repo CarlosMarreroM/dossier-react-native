@@ -1,5 +1,5 @@
-import CirculosScreen from '../screens/CirculosScreen';
+import AlineacionScreen from '../screens/AlineacionScreen';
 
 export default function Index() {
-  return <CirculosScreen />;
+  return <AlineacionScreen />;
 }

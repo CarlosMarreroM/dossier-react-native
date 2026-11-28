@@ -25,6 +25,7 @@ Todas las prácticas se abren desde el índice (`src/app/index.tsx`).
 | 6 | Sustituir los botones por componentes táctiles | ✅ |
 | 7 | Nombre y estilos personalizados | ✅ |
 | 8 | Círculos dinámicos | ✅ |
+| 9 | Distribución, alineación e imágenes | ✅ |
 
 ---
 
@@ -284,5 +285,35 @@ En el simulador de iOS (iPhone 16e, iOS 26) **ningún botón respondía**, aunqu
    ```
 
 Después de estos cambios, los botones funcionan en iOS y el título ya no se mezcla con «index».
+
+**Estado:** ✅ Terminada
+
+## Práctica 9 – Distribución, alineación e imágenes
+
+**Procedimiento:**
+
+1. Creé `src/screens/AlineacionScreen.tsx` con un escenario (`flex: 1`, `flexWrap: 'nowrap'`) que contiene tres imágenes de 80 × 80.
+2. Cargué las imágenes de dos formas:
+   - Local, con `require('../../assets/images/icon.png')`, escrito con ruta estática porque Metro necesita conocer el archivo al compilar.
+   - Remotas, con `source={{ uri: '...' }}`: el logo de React Native y una imagen de Picsum.
+3. Definí los valores válidos de `justifyContent` en un array con `as const` y obtuve de él un tipo unión (`type Justify = (typeof VALORES_JUSTIFY)[number]`).
+4. Añadí un `TextInput` controlado con dos estados:
+   - `texto`: lo que se escribe en el campo.
+   - `justify`: el último valor válido, que es el que se aplica al escenario.
+
+   La función `esJustifyValido` (un *type guard*) comprueba el texto (sin espacios y en minúsculas) antes de llamar a `setJustify`. Si el valor no es válido, el campo se pone con borde rojo y se muestra un aviso con los valores admitidos.
+5. Desactivé `autoCapitalize` y `autoCorrect` en el campo para que el teclado no cambie lo escrito.
+6. Amplié `BotonControl` con una propiedad opcional `activo` que pone el botón en azul. La práctica 8 no la usa y se ve igual que antes.
+7. Generé con `.map()` un `BotonControl` por cada valor de `alignItems` (`flex-start`, `center`, `flex-end`, `stretch`), resaltando el activo.
+8. Muestro en pantalla la alineación activa: `Activo → justifyContent: … · alignItems: …`.
+9. Mostré la pantalla desde `src/app/index.tsx`.
+10. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** como el escenario va en columna, `justifyContent` mueve las imágenes en vertical y `alignItems` en horizontal. Con `stretch` las imágenes no se estiran, porque tienen un `width` fijo: `stretch` solo afecta a los hijos sin tamaño en el eje transversal.
+
+**Captura:** ![P9](capturas/p09.png)
+
+**Problemas encontrados:**
+Ninguno.
 
 **Estado:** ✅ Terminada
