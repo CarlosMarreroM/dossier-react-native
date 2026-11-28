@@ -26,6 +26,7 @@ Todas las prácticas se abren desde el índice (`src/app/index.tsx`).
 | 7 | Nombre y estilos personalizados | ✅ |
 | 8 | Círculos dinámicos | ✅ |
 | 9 | Distribución, alineación e imágenes | ✅ |
+| 9.1 | Imagen aleatoria | ✅ |
 
 ---
 
@@ -312,6 +313,27 @@ Después de estos cambios, los botones funcionan en iOS y el título ya no se me
 **Resultado:** como el escenario va en columna, `justifyContent` mueve las imágenes en vertical y `alignItems` en horizontal. Con `stretch` las imágenes no se estiran, porque tienen un `width` fijo: `stretch` solo afecta a los hijos sin tamaño en el eje transversal.
 
 **Captura:** ![P9](capturas/p09.png)
+
+**Problemas encontrados:**
+Ninguno.
+
+**Estado:** ✅ Terminada
+
+## Práctica 9.1 – Imagen aleatoria
+
+**Procedimiento:**
+
+1. Añadí cuatro imágenes propias en `assets/images/aleatorias/`.
+2. Creé `src/screens/ImagenAleatoriaScreen.tsx` con una colección `IMAGENES`, tipada con `ImageSourcePropType`, en la que cada elemento tiene un `nombre` y un `source` con su `require` escrito con ruta estática. Así Metro conoce todos los archivos al compilar y lo único dinámico es la posición elegida.
+3. Guardé la posición de la imagen mostrada en un estado `indice` (`useState(0)`) y obtengo la imagen con `IMAGENES[indice]`.
+4. El botón **Imagen aleatoria** (`BotonControl`) calcula un índice nuevo con `Math.floor(Math.random() * IMAGENES.length)` y lo guarda con `setIndice`. Lo metí en un `do...while` para que vuelva a sortear si sale la misma imagen que ya se ve.
+5. Muestro debajo el nombre y la posición (`Imagen 2 (2 de 4)`), y la imagen con `resizeMode="cover"` en un cuadro de 250 × 250.
+6. Mostré la pantalla desde `src/app/index.tsx`.
+7. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** cada pulsación muestra una imagen distinta de la anterior y, tras varias pulsaciones, aparecen las cuatro.
+
+**Captura:** ![P9.1](capturas/p09-1.png)
 
 **Problemas encontrados:**
 Ninguno.

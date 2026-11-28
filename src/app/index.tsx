@@ -1,5 +1,5 @@
-import AlineacionScreen from '../screens/AlineacionScreen';
+import ImagenAleatoriaScreen from '../screens/ImagenAleatoriaScreen';
 
 export default function Index() {
-  return <AlineacionScreen />;
+  return <ImagenAleatoriaScreen />;
 }
