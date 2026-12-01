@@ -1,5 +1,5 @@
-import ImagenAleatoriaScreen from '../screens/ImagenAleatoriaScreen';
+import CalculadoraScreen from '../screens/CalculadoraScreen';
 
 export default function Index() {
-  return <ImagenAleatoriaScreen />;
+  return <CalculadoraScreen />;
 }
