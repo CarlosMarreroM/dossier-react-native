@@ -1,30 +1,25 @@
 /**
  * Prácticas 10 y 11 · Calculadora
  * Interfaz de la calculadora: resultado arriba y las filas de teclas de FILAS_TECLAS.
- * La lógica se añade en el hook useCalculadora.
+ * La lógica está en el hook useCalculadora; esta pantalla solo pinta.
  */
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import TeclaCalculadora from '../components/TeclaCalculadora';
 import { FILAS_TECLAS } from '../constants/calculadora';
 import { COLORES_CALC, MEDIDAS_CALC, TIPOGRAFIA_CALC } from '../theme/calculadora';
+import useCalculadora from '../hooks/useCalculadora';
 
 export default function CalculadoraScreen() {
-  const [resultado, setResultado] = useState('0');
-
-  // TEMPORAL: muestra la tecla pulsada; en el paso siguiente lo sustituye el hook
-  function pulsar(texto: string) {
-    setResultado(texto);
-  }
+  const { numero, pulsar } = useCalculadora(); // toda la lógica vive en el hook
 
   return (
     <SafeAreaView style={styles.pantalla}>
       <StatusBar style="light" />
 
       <Text style={styles.resultado} numberOfLines={1} adjustsFontSizeToFit>
-        {resultado}
+        {numero}
       </Text>
 
       <View style={styles.teclado}>
