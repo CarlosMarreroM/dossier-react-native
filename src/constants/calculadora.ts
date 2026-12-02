@@ -42,3 +42,7 @@ export const FILAS_TECLAS: Tecla[][] = [
         { texto: "=", tipo: "operador" },
     ],
 ];
+
+// Operadores del teclado; el tipo se obtiene de la lista 
+export const OPERACIONES = ["+", "-", "x", "/"] as const;
+export type Operacion = (typeof OPERACIONES)[number]; // "+" | "-" | "x" | "/"
