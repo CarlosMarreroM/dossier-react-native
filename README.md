@@ -27,7 +27,8 @@ Todas las prácticas se abren desde el índice (`src/app/index.tsx`).
 | 8 | Círculos dinámicos | ✅ |
 | 9 | Distribución, alineación e imágenes | ✅ |
 | 9.1 | Imagen aleatoria | ✅ |
-
+| 10 | Calculadora | ✅ |
+| 11 | Hook personalizado para la calculadora | ✅ |
 ---
 
 ## Práctica 1 – Hola mundo
@@ -337,5 +338,64 @@ Ninguno.
 
 **Problemas encontrados:**
 Ninguno.
+
+**Estado:** ✅ Terminada
+
+## Prácticas 10 y 11 – Calculadora y hook personalizado
+
+Hice las dos prácticas a la vez: la lógica de la calculadora la escribí directamente en el hook `useCalculadora` (lo que pide la práctica 11) en lugar de escribirla primero dentro de la pantalla y extraerla después. Así la pantalla solo se encarga de la interfaz desde el principio. La calculadora se construyó por pasos, con un commit por cada parte (prefijo `calculadora`).
+
+**Estructura:**
+
+```text
+src/
+├── screens/CalculadoraScreen.tsx  → interfaz: usa el hook y pinta las teclas
+├── components/TeclaCalculadora.tsx → tecla reutilizable con TouchableOpacity
+├── hooks/useCalculadora.ts        → estado y lógica (práctica 11)
+├── utils/calculadora.ts           → funciones puras: operar, formatear, porcentaje
+├── constants/calculadora.ts       → teclado (FILAS_TECLAS), operaciones y límites
+└── theme/calculadora.ts           → colores, medidas, tipografía y estilo de cada tecla
+```
+
+Separé el **tema** (cómo se ve) de las **constantes** (qué teclas hay y en qué orden): así puedo cambiar el diseño sin tocar el teclado y al revés.
+
+**Procedimiento:**
+
+1. Reproduje el diseño de la figura del dossier: fondo negro, resultado grande alineado a la derecha y teclas redondas de tres tipos (`numero`, `funcion` y `operador`), con un color cada uno, guardado en `ESTILO_TECLA` dentro del tema.
+2. Creé el componente `TeclaCalculadora` con `TouchableOpacity`. Recibe `texto`, `tipo`, `ancha` (el 0 ocupa dos teclas), `activa` y `onPress`, que recibe el texto de la tecla, para que la pantalla tenga un solo manejador para todas.
+3. El tamaño de cada tecla se calcula con `useWindowDimensions`: `(ancho − 2 márgenes − 3 huecos) / 4`, con un máximo de 85. Así las cuatro teclas de cada fila caben exactas en cualquier pantalla; con un tamaño fijo se salían en el iPhone 16e. Con `borderRadius: lado / 2` las teclas son círculos y el 0 una píldora.
+4. Definí el teclado como datos (`FILAS_TECLAS: Tecla[][]`) y lo pinté con dos `.map()` anidados: uno por fila y otro por tecla.
+5. Creé el hook `src/hooks/useCalculadora.ts`, que guarda el estado y devuelve a la pantalla solo lo que necesita: `numero`, `operacionPendiente`, `operadorActivo` y `pulsar`. La pantalla lo usa con `const { numero, operacionPendiente, operadorActivo, pulsar } = useCalculadora();`.
+6. El número en pantalla se guarda como texto (`numero`), porque mientras se escribe pasa por estados que un `number` no puede representar (`"0."`, `"1.50"`, `"-0"`). Se convierte con `Number()` solo al calcular.
+7. Implementé la escritura de números: el 0 inicial se sustituye, solo se admite un punto por número y como máximo 9 dígitos (`MAX_DIGITOS`; el signo y el punto no cuentan).
+8. Implementé `±` poniendo o quitando el `-` del texto (sin pasar por `Number`, para no perder un punto o un cero final) y `%` según la operación pendiente: con `+` y `-` es un porcentaje del primer número (`100 - 20 % = 80`); con `x`, `/` o sin operación, el número entre 100.
+9. Las operaciones se calculan **sin `eval`**, con la función pura `operar(a, b, operacion)` y un `switch` sobre el tipo `Operacion` (`"+" | "-" | "x" | "/"`), obtenido de la lista `OPERACIONES` con `as const`. El hook guarda el primer número (`anterior`) y el operador (`operacion`), y el `=` hace la cuenta.
+10. Al pulsar un operador con una operación pendiente y un segundo número ya escrito, primero se calcula la pendiente: `2 + 3 x` muestra `5` y sigue. Si se pulsan dos operadores seguidos, solo se cambia el operador.
+11. Todos los resultados pasan por `mostrarResultado`, que los formatea con `formatearNumero` (redondeo a 12 cifras para evitar errores de coma flotante: `0.1 + 0.2` muestra `0.3`) y muestra `Error` si el resultado no es finito (`5 / 0`, `0 / 0`). Con `Error` en pantalla solo funcionan los números, el punto y `AC`.
+12. Añadí dos valores derivados del estado, calculados en cada render sin `useState`: `operacionPendiente` (el texto `12 +` encima del resultado) y `operadorActivo` (la tecla del operador elegido se ve blanca con texto naranja hasta que se escribe el segundo número).
+13. Mostré la pantalla desde `src/app/index.tsx`.
+14. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Funcionamiento:**
+
+| Pulsaciones | Resultado |
+|---|---|
+| `12 + 3 =` | `15` |
+| `2 + 3 x 4 =` | `20` (de izquierda a derecha, como una calculadora básica) |
+| `0.1 + 0.2 =` | `0.3` |
+| `100 - 20 % =` | `80` |
+| `5 / 0 =` | `Error` |
+| `3 + =` | `3` (sin segundo número, se cancela la operación) |
+
+**Resultado:** la calculadora funciona igual en Android y en iOS. La pantalla no contiene ninguna lógica: si cambia el funcionamiento solo se toca el hook o las utilidades, y si cambia el diseño solo el tema.
+
+**Captura:** ![P10](capturas/p10.png)
+
+**Problemas encontrados:**
+
+- **Errores de coma flotante.** `1.1 / 100` daba `0.011000000000000001`, porque los decimales se guardan en binario y algunos no tienen representación exacta. Lo solucioné con `formatearNumero`, que redondea a 12 cifras significativas antes de mostrar el número.
+- **Un estado con dos significados.** Al principio usaba un solo booleano, `empezarNuevo`, para dos cosas: si el próximo dígito sustituye lo que hay en pantalla y si todavía falta el segundo número de la operación. Tras un `%` la primera respuesta es «sí» y la segunda «no», así que `80 - 25 % + 5 =` daba `25` en lugar de `65` (el `+` creía que no había segundo número y perdía el 80), y el `-` se volvía a resaltar. Lo solucioné separándolo en dos estados: `empezarNuevo` y `esperandoSegundo`.
+- **`3 + =` daba `6`.** Sin segundo número, el `=` usaba el que había en pantalla (3 + 3). Las calculadoras del iPhone y de Android hacen lo mismo, pero decidí que el `=` cancele la operación, usando `esperandoSegundo`.
+- **Números largos.** Sin límite, la letra del resultado se reducía sin fin con `adjustsFontSizeToFit` y, a partir de unas 15 cifras, JavaScript pierde precisión. Lo limité a 9 dígitos al escribir.
 
 **Estado:** ✅ Terminada
