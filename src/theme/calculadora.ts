@@ -28,10 +28,17 @@ export const TIPOGRAFIA_CALC = {
     tecla: { fontSize: 32, fontWeight: "500" },
 } as const;
 
+type ColoresTecla = { fondo: string; texto: string };
+
 // Cómo se ve cada tipo de tecla: la tecla no decide colores, solo los consulta aquí
-export const ESTILO_TECLA: Record<TipoTecla, { fondo: string; texto: string }> = {
+export const ESTILO_TECLA: Record<TipoTecla, ColoresTecla> = {
     numero: { fondo: COLORES_CALC.numero, texto: COLORES_CALC.texto },
     funcion: { fondo: COLORES_CALC.funcion, texto: COLORES_CALC.textoOscuro },
     operador: { fondo: COLORES_CALC.operador, texto: COLORES_CALC.texto },
 };
 
+// Operador elegido que espera el segundo número: colores invertidos, como en el iPhone
+export const ESTILO_OPERADOR_ACTIVO: ColoresTecla = {
+    fondo: COLORES_CALC.texto,
+    texto: COLORES_CALC.operador,
+};

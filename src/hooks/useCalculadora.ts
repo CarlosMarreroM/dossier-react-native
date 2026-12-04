@@ -1,8 +1,8 @@
 /**
  * Hook useCalculadora (prácticas 10 y 11).
  * Guarda el estado de la calculadora y decide qué hacer con cada tecla pulsada.
- * Devuelve el número que se muestra (`numero`), la operación pendiente (`operacionPendiente`)
- * y `pulsar`, que recibe el texto de la tecla.
+ * Devuelve el número que se muestra (`numero`), la operación pendiente (`operacionPendiente`),
+ * el operador que espera el segundo número (`operadorActivo`) y `pulsar`, que recibe el texto de la tecla.
  */
 import { useState } from "react";
 import { MAX_DIGITOS, TEXTO_ERROR } from "../constants/calculadora";
@@ -26,6 +26,10 @@ export default function useCalculadora() {
         anterior !== null && operacion !== null
             ? `${formatearNumero(anterior)} ${operacion}`
             : "";
+
+    // Extra 3: estado derivado; operador elegido que todavía espera el segundo número
+    const operadorActivo =
+        empezarNuevo && operacion !== null ? operacion : null;
 
     // 3d: único sitio que muestra un resultado; si no es válido (dividir entre 0), muestra Error
     function mostrarResultado(valor: number): boolean {
@@ -137,5 +141,5 @@ export default function useCalculadora() {
         }
     }
 
-    return { numero, operacionPendiente, pulsar };
+    return { numero, operacionPendiente, operadorActivo, pulsar };
 }

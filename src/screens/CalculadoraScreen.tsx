@@ -13,8 +13,7 @@ import useCalculadora from '../hooks/useCalculadora';
 
 export default function CalculadoraScreen() {
 
-  const { numero, operacionPendiente, pulsar } = useCalculadora(); // toda la lógica vive en el hook
-
+const { numero, operacionPendiente, operadorActivo, pulsar } = useCalculadora();
 
   return (
     <SafeAreaView style={styles.pantalla}>
@@ -37,6 +36,7 @@ export default function CalculadoraScreen() {
                 texto={tecla.texto}
                 tipo={tecla.tipo}
                 ancha={tecla.ancha}
+                activa={tecla.texto === operadorActivo} // solo la tecla del operador elegido
                 onPress={pulsar}
               />
             ))}
