@@ -11,7 +11,7 @@
    - iOS: `npm run ios`
    - Los dos a la vez: `npm run emuladores`
 
-Todas las prácticas se abren desde el índice (`src/app/index.tsx`).
+La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica. Para volver al índice: botón o gesto de atrás en Android; en iOS, deslizar desde el borde izquierdo.
 
 ## Estado de las prácticas
 
@@ -399,3 +399,20 @@ Separé el **tema** (cómo se ve) de las **constantes** (qué teclas hay y en qu
 - **Números largos.** Sin límite, la letra del resultado se reducía sin fin con `adjustsFontSizeToFit` y, a partir de unas 15 cifras, JavaScript pierde precisión. Lo limité a 9 dígitos al escribir.
 
 **Estado:** ✅ Terminada
+
+## Índice de prácticas y estructura de carpetas
+
+**Procedimiento:**
+
+1. Creé una ruta de Expo Router por práctica en `src/app/` (`practica01.tsx`, `practica02.tsx`…). Las prácticas 2 y 3 comparten ruta porque son la misma pantalla (`InicioScreen`), igual que la 10 y la 11 (`CalculadoraScreen`).
+2. La mayoría de las rutas solo reexportan su pantalla, como indica el dossier: `export { default } from "../screens/HolaMundoScreen";`.
+3. Las prácticas 4 a 7 se hicieron cuando la app tenía cabecera nativa, así que no tienen `SafeAreaView`. Desde que la quité (práctica 8), su título quedaba bajo la muesca. Para no modificar esas pantallas, creé el componente `ZonaSegura`, que envuelve lo que recibe en `children` en un `SafeAreaView`, y lo usé en sus rutas.
+4. Guardé la lista de prácticas como datos en `src/constants/practicas.ts`, con la ruta tipada como `Href`. Como el proyecto tiene `typedRoutes` activado, TypeScript da error si un enlace apunta a una ruta que no existe.
+5. Creé `src/screens/IndiceScreen.tsx`, que recorre la lista con `.map()` y pinta una tarjeta por práctica: un `Link` de Expo Router con `asChild` y un `Pressable` que se oscurece al pulsarlo. Todo va dentro de un `ScrollView` para cuando haya más prácticas.
+6. Dejé `src/app/index.tsx` exportando `IndiceScreen`, para mantener en `src/app/` solo rutas.
+7. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Captura:** ![Índice](capturas/indice.png)
+
+**Problemas encontrados:**
+Ninguno.

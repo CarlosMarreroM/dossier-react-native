@@ -1,5 +1,2 @@
-import CalculadoraScreen from '../screens/CalculadoraScreen';
-
-export default function Index() {
-  return <CalculadoraScreen />;
-}
+/** Ruta principal: índice de todas las prácticas. */
+export { default } from "../screens/IndiceScreen";

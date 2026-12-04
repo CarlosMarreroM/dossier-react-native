@@ -1,0 +1,44 @@
+/**
+ * Lista de prácticas del índice.
+ * Cada entrada tiene el número, el título y la ruta de Expo Router que abre.
+ */
+import type { Href } from "expo-router";
+
+export type Practica = {
+    numero: string; // texto: hay prácticas como «9.1» o «10 y 11»
+    titulo: string;
+    ruta: Href; // con typedRoutes, TypeScript comprueba que la ruta existe
+};
+
+export const PRACTICAS: Practica[] = [
+    { numero: "1", titulo: "Hola mundo", ruta: "/practica01" },
+    { numero: "2 y 3", titulo: "Contador e InicioScreen", ruta: "/practica02" },
+    {
+        numero: "4",
+        titulo: "PrincipalScreen con tres cajas",
+        ruta: "/practica04",
+    },
+    {
+        numero: "5",
+        titulo: "Modificar flex dinámicamente",
+        ruta: "/practica05",
+    },
+    { numero: "6", titulo: "Componentes táctiles", ruta: "/practica06" },
+    {
+        numero: "7",
+        titulo: "Nombre y estilos personalizados",
+        ruta: "/practica07",
+    },
+    { numero: "8", titulo: "Círculos dinámicos", ruta: "/practica08" },
+    {
+        numero: "9",
+        titulo: "Distribución, alineación e imágenes",
+        ruta: "/practica09",
+    },
+    { numero: "9.1", titulo: "Imagen aleatoria", ruta: "/practica09-1" },
+    {
+        numero: "10 y 11",
+        titulo: "Calculadora y hook personalizado",
+        ruta: "/practica10",
+    },
+];
