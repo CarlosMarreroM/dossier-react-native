@@ -35,3 +35,16 @@ export function operar(a: number, b: number, operacion: Operacion): number {
 export function contarDigitos(texto: string): number {
     return texto.replace(/\D/g, "").length;
 }
+
+// El % depende de la operación pendiente: con + y - es un porcentaje del primer número
+// (100 - 20 % → 20); con x y /, o sin operación, es el número entre 100 (20 % → 0.2)
+export function calcularPorcentaje(
+    valor: number,
+    anterior: number | null,
+    operacion: Operacion | null,
+): number {
+    if (anterior !== null && (operacion === "+" || operacion === "-")) {
+        return (anterior * valor) / 100;
+    }
+    return valor / 100;
+}

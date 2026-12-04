@@ -8,6 +8,7 @@ import { useState } from "react";
 import { MAX_DIGITOS, TEXTO_ERROR } from "../constants/calculadora";
 import type { Operacion } from "../constants/calculadora";
 import {
+    calcularPorcentaje,
     contarDigitos,
     esOperacion,
     formatearNumero,
@@ -77,9 +78,11 @@ export default function useCalculadora() {
         );
     }
 
-    // Divide entre 100; el resultado no se amplía con más dígitos
+    // Extra 2: el % se calcula según la operación pendiente (100 - 20 % → 20)
     function porcentaje() {
-        mostrarResultado(Number(numero) / 100); // 3d: pasa por mostrarResultado como los demás
+        mostrarResultado(
+            calcularPorcentaje(Number(numero), anterior, operacion),
+        );
     }
 
     function elegirOperacion(nueva: Operacion) {
