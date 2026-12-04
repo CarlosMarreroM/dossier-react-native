@@ -9,6 +9,7 @@ export const COLORES_CALC = {
     fondo: "#000000",
     texto: "#ffffff",
     textoOscuro: "#000000", // texto sobre teclas claras
+    textoSecundario: "#8e8e93", // operación pendiente, encima del resultado
     numero: "#333333", // teclas numéricas
     funcion: "#a5a5a5", // AC, ±, %
     operador: "#ff9f0a", // /, x, -, +, =
@@ -23,6 +24,7 @@ export const MEDIDAS_CALC = {
 
 export const TIPOGRAFIA_CALC = {
     resultado: { fontSize: 80, fontWeight: "300" },
+    pendiente: { fontSize: 28, fontWeight: "400", lineHeight: 34 },
     tecla: { fontSize: 32, fontWeight: "500" },
 } as const;
 
@@ -32,3 +34,4 @@ export const ESTILO_TECLA: Record<TipoTecla, { fondo: string; texto: string }> =
     funcion: { fondo: COLORES_CALC.funcion, texto: COLORES_CALC.textoOscuro },
     operador: { fondo: COLORES_CALC.operador, texto: COLORES_CALC.texto },
 };
+

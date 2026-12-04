@@ -46,3 +46,6 @@ export const FILAS_TECLAS: Tecla[][] = [
 // Operadores del teclado; el tipo se obtiene de la lista 
 export const OPERACIONES = ["+", "-", "x", "/"] as const;
 export type Operacion = (typeof OPERACIONES)[number]; // "+" | "-" | "x" | "/"
+
+// Texto que se muestra al dividir entre 0, en lugar de Infinity o NaN
+export const TEXTO_ERROR = "Error";

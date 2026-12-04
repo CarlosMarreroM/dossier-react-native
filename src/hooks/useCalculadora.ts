@@ -1,21 +1,43 @@
 /**
  * Hook useCalculadora (prácticas 10 y 11).
  * Guarda el estado de la calculadora y decide qué hacer con cada tecla pulsada.
- * Devuelve el número que se muestra (`numero`) y `pulsar`, que recibe el texto de la tecla.
+ * Devuelve el número que se muestra (`numero`), la operación pendiente (`operacionPendiente`)
+ * y `pulsar`, que recibe el texto de la tecla.
  */
 import { useState } from "react";
+import { TEXTO_ERROR } from "../constants/calculadora";
 import type { Operacion } from "../constants/calculadora";
 import { esOperacion, formatearNumero, operar } from "../utils/calculadora";
 
 export default function useCalculadora() {
     const [numero, setNumero] = useState("0"); // número en pantalla, como texto
-    const [anterior, setAnterior] = useState<number | null>(null); // 3c: primer número de la operación
-    const [operacion, setOperacion] = useState<Operacion | null>(null); // 3c: operador pendiente
-    const [empezarNuevo, setEmpezarNuevo] = useState(false); // 3c: el próximo dígito empieza número
+    const [anterior, setAnterior] = useState<number | null>(null); // primer número de la operación
+    const [operacion, setOperacion] = useState<Operacion | null>(null); // operador pendiente
+    const [empezarNuevo, setEmpezarNuevo] = useState(false); // el próximo dígito empieza número
+
+    // 3d: estado derivado; se calcula en cada render a partir de anterior y operacion
+    const operacionPendiente =
+        anterior !== null && operacion !== null
+            ? `${formatearNumero(anterior)} ${operacion}`
+            : "";
+
+    // 3d: único sitio que muestra un resultado; si no es válido (dividir entre 0), muestra Error
+    function mostrarResultado(valor: number): boolean {
+        if (!Number.isFinite(valor)) {
+            setNumero(TEXTO_ERROR);
+            setAnterior(null);
+            setOperacion(null);
+            setEmpezarNuevo(true);
+            return false;
+        }
+        setNumero(formatearNumero(valor));
+        setEmpezarNuevo(true);
+        return true;
+    }
 
     function escribirDigito(digito: string) {
         if (empezarNuevo) {
-            setNumero(digito); // 3c: sustituye lo que hay (un resultado o el primer número)
+            setNumero(digito); // sustituye lo que hay (un resultado, el primer número o Error)
             setEmpezarNuevo(false);
             return;
         }
@@ -28,7 +50,7 @@ export default function useCalculadora() {
 
     function escribirPunto() {
         if (empezarNuevo) {
-            setNumero("0."); // 3c: un punto al empezar número equivale a «0.»
+            setNumero("0."); // un punto al empezar número equivale a «0.»
             setEmpezarNuevo(false);
             return;
         }
@@ -37,7 +59,7 @@ export default function useCalculadora() {
 
     function limpiar() {
         setNumero("0");
-        setAnterior(null); // 3c: AC olvida también la operación pendiente
+        setAnterior(null); // AC olvida también la operación pendiente
         setOperacion(null);
         setEmpezarNuevo(false);
     }
@@ -49,33 +71,48 @@ export default function useCalculadora() {
         );
     }
 
-    // Divide entre 100 y formatea para evitar decimales raros
+    // Divide entre 100; el resultado no se amplía con más dígitos
     function porcentaje() {
-        setNumero((actual) => formatearNumero(Number(actual) / 100));
-        setEmpezarNuevo(true); // 3c: el resultado no se amplía con más dígitos (arregla el fallo del 3b)
+        mostrarResultado(Number(numero) / 100); // 3d: pasa por mostrarResultado como los demás
     }
 
-    // 3c: guarda el número en pantalla y el operador, y espera el segundo número
     function elegirOperacion(nueva: Operacion) {
-        setAnterior(Number(numero));
+        // 3d: si había operación pendiente y ya se escribió el segundo número, se calcula antes
+        if (anterior !== null && operacion !== null && !empezarNuevo) {
+            const resultado = operar(anterior, Number(numero), operacion);
+            if (!mostrarResultado(resultado)) return; // Error: no se sigue encadenando
+            setAnterior(Number(formatearNumero(resultado))); // el resultado pasa a ser el primer número
+        } else {
+            setAnterior(Number(numero)); // primera operación, o cambio de operador (2 + x)
+        }
         setOperacion(nueva);
         setEmpezarNuevo(true);
     }
 
-    // 3c: hace la cuenta pendiente con el número en pantalla
+    // Hace la cuenta pendiente con el número en pantalla
     function calcularResultado() {
         if (anterior === null || operacion === null) return; // no hay nada que calcular
         const resultado = operar(anterior, Number(numero), operacion);
-        setNumero(formatearNumero(resultado));
         setAnterior(null);
         setOperacion(null);
-        setEmpezarNuevo(true);
+        mostrarResultado(resultado); // 3d: comprueba el error
     }
 
     // Punto de entrada único: la pantalla solo dice qué tecla se pulsó
     function pulsar(tecla: string) {
-        if (/^\d$/.test(tecla)) {
-            escribirDigito(tecla); // un único dígito del 0 al 9
+        const esDigito = /^\d$/.test(tecla); // un único dígito del 0 al 9
+
+        // 3d: con Error en pantalla solo se puede empezar un número o borrar
+        if (
+            numero === TEXTO_ERROR &&
+            !esDigito &&
+            tecla !== "." &&
+            tecla !== "AC"
+        )
+            return;
+
+        if (esDigito) {
+            escribirDigito(tecla);
         } else if (tecla === ".") {
             escribirPunto();
         } else if (tecla === "AC") {
@@ -85,11 +122,11 @@ export default function useCalculadora() {
         } else if (tecla === "%") {
             porcentaje();
         } else if (esOperacion(tecla)) {
-            elegirOperacion(tecla); // 3c: aquí TypeScript ya sabe que tecla es una Operacion
+            elegirOperacion(tecla); // aquí TypeScript ya sabe que tecla es una Operacion
         } else if (tecla === "=") {
-            calcularResultado(); // 3c
+            calcularResultado();
         }
     }
 
-    return { numero, pulsar };
+    return { numero, operacionPendiente, pulsar };
 }

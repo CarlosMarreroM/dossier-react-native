@@ -12,11 +12,17 @@ import { COLORES_CALC, MEDIDAS_CALC, TIPOGRAFIA_CALC } from '../theme/calculador
 import useCalculadora from '../hooks/useCalculadora';
 
 export default function CalculadoraScreen() {
-  const { numero, pulsar } = useCalculadora(); // toda la lógica vive en el hook
+
+  const { numero, operacionPendiente, pulsar } = useCalculadora(); // toda la lógica vive en el hook
+
 
   return (
     <SafeAreaView style={styles.pantalla}>
       <StatusBar style="light" />
+
+      <Text style={styles.pendiente} numberOfLines={1}>
+        {operacionPendiente}
+      </Text>
 
       <Text style={styles.resultado} numberOfLines={1} adjustsFontSizeToFit>
         {numero}
@@ -62,4 +68,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: MEDIDAS_CALC.gap,  // separación entre teclas
   },
+
+  pendiente: {
+    ...TIPOGRAFIA_CALC.pendiente,
+    color: COLORES_CALC.textoSecundario,
+    textAlign: "right",
+    minHeight: TIPOGRAFIA_CALC.pendiente.lineHeight, // reserva la línea aunque esté vacía
+},
 });
