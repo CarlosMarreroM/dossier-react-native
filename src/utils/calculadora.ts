@@ -30,3 +30,8 @@ export function operar(a: number, b: number, operacion: Operacion): number {
             return a / b; // la división entre 0 se trata en el paso 3d
     }
 }
+
+// Cuenta solo los dígitos del texto: «-1234.5» → 5 (el signo y el punto no cuentan)
+export function contarDigitos(texto: string): number {
+    return texto.replace(/\D/g, "").length;
+}

@@ -49,3 +49,6 @@ export type Operacion = (typeof OPERACIONES)[number]; // "+" | "-" | "x" | "/"
 
 // Texto que se muestra al dividir entre 0, en lugar de Infinity o NaN
 export const TEXTO_ERROR = "Error";
+
+// Máximo de dígitos que se pueden escribir en un número, como la calculadora del iPhone
+export const MAX_DIGITOS = 9;

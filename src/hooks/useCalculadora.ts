@@ -5,9 +5,14 @@
  * y `pulsar`, que recibe el texto de la tecla.
  */
 import { useState } from "react";
-import { TEXTO_ERROR } from "../constants/calculadora";
+import { MAX_DIGITOS, TEXTO_ERROR } from "../constants/calculadora";
 import type { Operacion } from "../constants/calculadora";
-import { esOperacion, formatearNumero, operar } from "../utils/calculadora";
+import {
+    contarDigitos,
+    esOperacion,
+    formatearNumero,
+    operar,
+} from "../utils/calculadora";
 
 export default function useCalculadora() {
     const [numero, setNumero] = useState("0"); // número en pantalla, como texto
@@ -42,6 +47,7 @@ export default function useCalculadora() {
             return;
         }
         setNumero((actual) => {
+            if (contarDigitos(actual) >= MAX_DIGITOS) return actual; // extra: no se añaden más dígitos
             if (actual === "0") return digito; // el 0 inicial se sustituye: nunca «07»
             if (actual === "-0") return "-" + digito; // tras ±, «-0» + 5 = «-5»
             return actual + digito;
