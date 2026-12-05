@@ -36,6 +36,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 16 | Lista de productos | ✅ |
 | 17 | Tarjetas para calcular el IMC | ✅ |
 | 18 | Diario de emociones | ✅ |
+| 19 | Insertar emoticonos en el texto | ✅ |
 ---
 
 ## Práctica 1 – Hola mundo
@@ -582,5 +583,27 @@ Ninguno.
 **Problemas encontrados:**
 
 - `@expo/vector-icons`, el paquete que propone el dossier, ya no lo recomienda Expo. Usé `@react-native-vector-icons/ionicons`, que es su sustituto.
+
+**Estado:** ✅ Terminada
+
+## Práctica 19 – Insertar emoticonos en el texto
+
+**Procedimiento:**
+
+1. Creé la pantalla `src/screens/EmoticonosScreen.tsx` con un `TextInput` controlado por el estado `texto` (`value={texto}` y `onChangeText={setTexto}`).
+2. Definí al principio del archivo la constante `EMOTICONOS`, un array con la secuencia, el icono de Ionicons y el color de cada emoticono: `:-)` (`happy-outline`), `:-D` (`happy`), `:-(` (`sad-outline`) y `<3` (`heart`). El tipo `ComponentProps<typeof Ionicons>["name"]` hace que TypeScript solo acepte nombres de icono que existen.
+3. Encima del campo pinté una fila de botones con `EMOTICONOS.map(...)`: cada uno es un `TouchableOpacity` con el icono y, debajo, su secuencia, y usa la secuencia como `key`.
+4. Creé la función `insertar(secuencia)`, que añade la secuencia al final del campo con `setTexto((actual) => actual + " " + secuencia)`, como indica el dossier. Cada botón la llama con `onPress={() => insertar(emoticono.secuencia)}`.
+5. Como el campo es controlado, no hace falta tocar el `TextInput`: al cambiar el estado, el campo muestra el texto nuevo, y se puede seguir escribiendo con el teclado después de insertar un emoticono.
+6. Añadí la ruta `src/app/practica19.tsx` y la entrada de la práctica en `PRACTICAS` para que aparezca en el índice.
+7. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** al escribir «Hola» y pulsar la cara sonriente y el corazón, el campo muestra «Hola :-) <3». Es el camino inverso de la práctica 18: allí el texto decidía el icono y aquí el icono escribe el texto.
+
+**Captura:** ![P19](capturas/p19.png)
+
+**Problemas encontrados:**
+
+Ninguno.
 
 **Estado:** ✅ Terminada
