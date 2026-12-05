@@ -37,6 +37,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 17 | Tarjetas para calcular el IMC | ✅ |
 | 18 | Diario de emociones | ✅ |
 | 19 | Insertar emoticonos en el texto | ✅ |
+| 20 | Primer Stack | ✅ |
 ---
 
 ## Práctica 1 – Hola mundo
@@ -601,6 +602,29 @@ Ninguno.
 **Resultado:** al escribir «Hola» y pulsar la cara sonriente y el corazón, el campo muestra «Hola :-) <3». Es el camino inverso de la práctica 18: allí el texto decidía el icono y aquí el icono escribe el texto.
 
 **Captura:** ![P19](capturas/p19.png)
+
+**Problemas encontrados:**
+
+Ninguno.
+
+**Estado:** ✅ Terminada
+
+## Práctica 20 – Primer Stack
+
+**Procedimiento:**
+
+1. Creé la carpeta `src/app/stack/p20/`, como propone el dossier, para que las rutas de esta práctica vayan separadas de las demás. Expo Router convierte la carpeta en las rutas `/stack/p20` (su `index.tsx`) y `/stack/p20/detalle`.
+2. En `src/app/stack/p20/_layout.tsx` puse un `<Stack>` propio con dos `<Stack.Screen>`: `index` con `title: "Inicio"` y `detalle` con `title: "Detalle"`. El `name` de cada una es el nombre del archivo de la ruta.
+3. El `_layout.tsx` raíz sigue con `headerShown: false`. Ese ajuste solo afecta a las pantallas del Stack raíz; el Stack de `p20` es otro navegador y muestra su cabecera, que es la que pide la práctica.
+4. Creé `src/screens/HomeScreen.tsx`, con un texto y un `<Link href="/stack/p20/detalle" asChild>` que envuelve un `TouchableOpacity`. Al pulsarlo, la pantalla de detalle se pone encima en la pila.
+5. Creé `src/screens/DetalleScreen.tsx`, con un texto y un `BotonControl` «Volver» que llama a `router.back()` y quita la pantalla de la pila.
+6. En las dos pantallas usé `SafeAreaView` con `edges={["bottom", "left", "right"]}`: el borde de arriba ya lo ocupa la cabecera del Stack y, si lo dejaba, el contenido bajaba dos veces.
+7. Las rutas `index.tsx` y `detalle.tsx` solo reexportan las pantallas. No cambié `src/app/index.tsx`: el índice general sigue siendo el de las prácticas y solo añadí la entrada `/stack/p20` en `PRACTICAS`.
+8. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** al abrir la práctica desde el índice, la cabecera muestra «Inicio». Al pulsar «Ir a detalle» se abre la pantalla «Detalle» con la flecha de volver en la cabecera. Tanto el botón «Volver» como la flecha o el gesto de atrás del sistema devuelven a «Inicio», porque todos quitan la pantalla de arriba de la pila.
+
+**Captura:** ![P20](capturas/p20.png)
 
 **Problemas encontrados:**
 

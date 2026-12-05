@@ -65,4 +65,5 @@ export const PRACTICAS: Practica[] = [
         titulo: "Insertar emoticonos en el texto",
         ruta: "/practica19",
     },
+    { numero: "20", titulo: "Primer Stack", ruta: "/stack/p20" },
 ];
