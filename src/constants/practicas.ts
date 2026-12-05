@@ -54,4 +54,9 @@ export const PRACTICAS: Practica[] = [
     },
     { numero: "15", titulo: "Completar el formulario", ruta: "/practica15" },
     { numero: "16", titulo: "Lista de productos", ruta: "/practica16" },
+    {
+        numero: "17",
+        titulo: "Tarjetas para calcular el IMC",
+        ruta: "/practica17",
+    },
 ];
