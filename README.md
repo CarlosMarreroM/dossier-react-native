@@ -31,6 +31,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 11 | Hook personalizado para la calculadora | ✅ |
 | 12 | Color aleatorio con confirmación | ✅ |
 | 13 | Introducir el color | ✅ |
+| 14 | Borde activado por Switch | ✅ |
 ---
 
 ## Práctica 1 – Hola mundo
@@ -458,6 +459,29 @@ Sin problemas.
 **Captura:** ![P13](capturas/p13.png)
 
 **Problemas encontrados:**
+
 - **Validar el color.** React Native no avisa si un color no existe: simplemente no lo pinta. Lo solucioné con `processColor`, que devuelve `undefined` cuando no reconoce el color. Como los nombres de color distinguen mayúsculas (`Red` no es válido), paso el texto a minúsculas antes de validarlo.
+
+**Estado:** ✅ Terminada
+
+## Práctica 14 – Borde activado por Switch
+
+**Procedimiento:**
+
+1. Creé `src/screens/BordeSwitchScreen.tsx` con un único estado booleano, `activo`, que empieza en `false`.
+2. Añadí un `Switch` controlado: `value={activo}` muestra el estado y `onValueChange={setActivo}` lo actualiza con `true` o `false` al pulsarlo. Con `thumbColor={activo ? "orange" : "brown"}` el indicador es marrón cuando está desactivado y naranja cuando está activado. Le añadí el estilo `alignSelf: "center"` para que quede centrado también en iOS.
+3. Metí el contenido en un `View` (`marco`) con `flex: 1` dentro del `SafeAreaView`, para que el borde rodee toda la zona visible y no quede tapado por la Dynamic Island de iOS.
+4. Le di al `marco` un `borderWidth` fijo de 8 y cambié solo el color en línea: `borderColor: activo ? "red" : "transparent"`. Así el contenido no se desplaza al activar o desactivar el borde.
+5. Añadí un texto que indica si el borde está activado o desactivado.
+6. Añadí la ruta `src/app/practica14.tsx` y la entrada de la práctica en `PRACTICAS` para que aparezca en el índice.
+7. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** al activar el `Switch`, el indicador se vuelve naranja y aparece un borde rojo alrededor de la pantalla; al desactivarlo, el indicador vuelve a ser marrón y el borde desaparece.
+
+**Captura:** ![P14](capturas/p14.png)
+
+**Problemas encontrados:**
+
+- **El `Switch` salía a la izquierda en iOS.** En Android estaba centrado, pero en iOS aparecía pegado al borde izquierdo aunque el contenedor tenía `alignItems: "center"`. En el código de React Native (`Switch.js`) vi que en iOS el `Switch` añade por defecto `alignSelf: "flex-start"`, y `alignSelf` de un hijo tiene prioridad sobre el `alignItems` del padre. Lo solucioné pasándole `style={{ alignSelf: "center" }}` (en `styles.interruptor`), que se aplica después y sustituye al de por defecto.
 
 **Estado:** ✅ Terminada

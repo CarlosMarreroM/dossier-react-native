@@ -47,4 +47,9 @@ export const PRACTICAS: Practica[] = [
         ruta: "/practica12",
     },
     { numero: "13", titulo: "Introducir el color", ruta: "/practica13" },
+    {
+        numero: "14",
+        titulo: "Borde activado por Switch",
+        ruta: "/practica14",
+    },
 ];
