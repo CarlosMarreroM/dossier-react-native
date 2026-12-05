@@ -38,6 +38,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 18 | Diario de emociones | ✅ |
 | 19 | Insertar emoticonos en el texto | ✅ |
 | 20 | Primer Stack | ✅ |
+| 21 | Stack con tres pantallas | ✅ |
 ---
 
 ## Práctica 1 – Hola mundo
@@ -625,6 +626,29 @@ Ninguno.
 **Resultado:** al abrir la práctica desde el índice, la cabecera muestra «Inicio». Al pulsar «Ir a detalle» se abre la pantalla «Detalle» con la flecha de volver en la cabecera. Tanto el botón «Volver» como la flecha o el gesto de atrás del sistema devuelven a «Inicio», porque todos quitan la pantalla de arriba de la pila.
 
 **Captura:** ![P20](capturas/p20.png)
+
+**Problemas encontrados:**
+
+Ninguno.
+
+**Estado:** ✅ Terminada
+
+## Práctica 21 – Stack con tres pantallas
+
+**Procedimiento:**
+
+1. Creé la carpeta `src/app/stack/p21/`, separada de la práctica 20, con un `_layout.tsx` que define un `<Stack>` con tres `<Stack.Screen>`: `index` («Primera»), `segunda` («Segunda») y `tercera` («Tercera»).
+2. Las rutas `index.tsx`, `segunda.tsx` y `tercera.tsx` reexportan las pantallas `PrimeraScreen`, `SegundaScreen` y `TerceraScreen` de `src/screens/`.
+3. En `PrimeraScreen` añadí un `TextInput` controlado por el estado `nombre` y dos `BotonControl`. El primero navega con `router.push("/stack/p21/segunda")`. El segundo llama a `irATercera()`, que hace `router.push({ pathname: "/stack/p21/tercera", params: { userName } })` con el nombre sin espacios sobrantes (`trim()`). Si el campo está vacío, no envía ningún parámetro.
+4. En `TerceraScreen` leo el parámetro con `useLocalSearchParams<{ userName?: string }>()` y muestro `Hola, {userName ?? "invitado"}`. Si no llega nombre, `??` usa «invitado».
+5. `SegundaScreen` no recibe parámetros. Tanto la segunda como la tercera tienen un botón «Volver» con `router.back()`.
+6. No definí ningún `RootStackParamList`: con `typedRoutes`, Expo Router genera los tipos de las rutas y TypeScript avisa si escribo mal un `pathname`.
+7. Añadí la entrada `/stack/p21` en `PRACTICAS` sin tocar `src/app/index.tsx` ni la carpeta de la práctica 20.
+8. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e), incluido el botón de atrás de Android.
+
+**Resultado:** al escribir «Aquilino» y pulsar «Ir a la tercera con el nombre», la tercera pantalla muestra «Hola, Aquilino»; con el campo vacío, muestra «Hola, invitado». La cabecera cambia de título en cada pantalla, y el botón «Volver», la flecha de la cabecera y el botón de atrás de Android devuelven a la primera.
+
+**Captura:** ![P21](capturas/p21.png)
 
 **Problemas encontrados:**
 
