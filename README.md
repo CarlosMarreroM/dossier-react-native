@@ -35,6 +35,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 15 | Completar el formulario | ✅ |
 | 16 | Lista de productos | ✅ |
 | 17 | Tarjetas para calcular el IMC | ✅ |
+| 18 | Diario de emociones | ✅ |
 ---
 
 ## Práctica 1 – Hola mundo
@@ -556,5 +557,30 @@ Ninguno.
 **Problemas encontrados:**
 
 Ninguno.
+
+**Estado:** ✅ Terminada
+
+## Práctica 18 – Diario de emociones
+
+**Procedimiento:**
+
+1. Instalé la librería de iconos con `npx expo install @react-native-vector-icons/ionicons`. El dossier propone `@expo/vector-icons`, pero la guía de iconos de Expo indica que se va a quedar obsoleto y recomienda los paquetes de `@react-native-vector-icons`, uno por familia. Se usa igual: `<Ionicons name="..." size={...} color="..." />`.
+2. Importé el icono con `import { Ionicons } from "@react-native-vector-icons/ionicons"`, la forma de carga dinámica: `expo-font` carga la fuente de los iconos desde JavaScript la primera vez que se pinta uno, así que funciona en Expo Go sin compilar nada nativo.
+3. Creé la pantalla `src/screens/DiarioEmocionesScreen.tsx` con un título con icono, un `TextInput` controlado (`texto`, con `multiline` y `maxHeight`), un `BotonControl` «Añadir» y un `FlatList` con `ListEmptyComponent` para cuando no hay entradas.
+4. Definí el tipo `Entrada` (`id`, `texto` y `fecha`) y el estado `entradas: Entrada[]`. Los ids salen de un contador con `useRef` (`siguienteId`), como en la práctica 17.
+5. En `anadir()` quito los espacios con `trim()` y, si el texto queda vacío, no hago nada. Si no, creo la entrada con `fecha: new Date()` en el momento de pulsar, la pongo al principio con `setEntradas((actual) => [nueva, ...actual])` y vacío el campo con `setTexto("")`. Como se crea un array nuevo con las anteriores detrás, ninguna entrada desaparece al añadir otra.
+6. Creé la función `formatearFecha`, que usa `toLocaleDateString` y `toLocaleTimeString` con `"es-ES"` y opciones `"2-digit"` para mostrar la fecha y la hora con segundos (por ejemplo, `05/12/2026 18:42:07`).
+7. Creé la función `emocionDe(texto)`, que con `includes` devuelve el icono y su color: `happy-outline` en verde si el texto tiene `:-)`, `sad-outline` en rojo si tiene `:-(` y `remove-circle-outline` en gris si no tiene ninguno. El tipo `ComponentProps<typeof Ionicons>["name"]` hace que TypeScript solo acepte nombres de icono que existen.
+8. En `renderItem` calculo la emoción a partir del texto (es un valor derivado, no se guarda en el estado) y pinto cada tarjeta como una fila con `flexDirection: "row"`: el icono a la izquierda y el texto y la fecha a la derecha.
+9. Añadí la ruta `src/app/practica18.tsx` y la entrada de la práctica en `PRACTICAS` para que aparezca en el índice.
+10. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** cada entrada aparece arriba de la lista con su texto, su fecha y hora con segundos y un icono según la emoción. Las entradas anteriores se conservan y cada una mantiene la hora en que se escribió, porque la fecha se guarda al añadirla y no se recalcula al pintar.
+
+**Captura:** ![P18](capturas/p18.png)
+
+**Problemas encontrados:**
+
+- `@expo/vector-icons`, el paquete que propone el dossier, ya no lo recomienda Expo. Usé `@react-native-vector-icons/ionicons`, que es su sustituto.
 
 **Estado:** ✅ Terminada
