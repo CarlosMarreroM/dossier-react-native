@@ -33,6 +33,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 13 | Introducir el color | ✅ |
 | 14 | Borde activado por Switch | ✅ |
 | 15 | Completar el formulario | ✅ |
+| 16 | Lista de productos | ✅ |
 ---
 
 ## Práctica 1 – Hola mundo
@@ -507,5 +508,27 @@ Sin problemas.
 **Problemas encontrados:**
 
 - **Una edad vacía se aceptaba como 0.** `Number("")` devuelve `0`, que es un entero válido, así que el formulario se enviaba sin edad. Lo solucioné comprobando primero que el texto de la edad no esté vacío.
+
+**Estado:** ✅ Terminada
+
+## Práctica 16 – Lista de productos
+
+**Procedimiento:**
+
+1. Creé `src/screens/ListaProductosScreen.tsx` con el tipo `Producto` (`id`, `nombre`, `precio` y `stock`) y la constante `PRODUCTOS` con 15 productos, suficientes para que la lista necesite scroll.
+2. Pinté la lista con un `FlatList`: `data={PRODUCTOS}`, `keyExtractor={(item) => item.id}` para dar una clave única a cada fila y `renderItem`, que muestra el nombre en negrita y debajo el precio (con `toFixed(2)`) y el stock en la misma línea.
+3. Usé el `index` que recibe `renderItem` para alternar el fondo: `index % 2 === 0` da blanco en las filas pares y azul claro (`#e8eef7`) en las impares. El color va en línea dentro del array de estilos de la fila.
+4. Añadí la cabecera con `ListHeaderComponent`: un `Text` «Lista Productos» con `textAlign: "center"` y `fontSize: 28`, más grande que el texto de las filas.
+5. No añadí `ItemSeparatorComponent`, así que no hay línea entre las filas: se distinguen solo por el color de fondo.
+6. Añadí la ruta `src/app/practica16.tsx` y la entrada de la práctica en `PRACTICAS` para que aparezca en el índice.
+7. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** la pantalla muestra la cabecera «Lista Productos» centrada y, debajo, los productos con su nombre, precio y stock, con el fondo alternando entre blanco y azul claro. La cabecera forma parte de la lista, así que se desplaza junto con las filas al hacer scroll.
+
+**Captura:** ![P16](capturas/p16.png)
+
+**Problemas encontrados:**
+
+Ninguno.
 
 **Estado:** ✅ Terminada
