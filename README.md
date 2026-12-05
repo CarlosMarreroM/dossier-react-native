@@ -29,6 +29,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 9.1 | Imagen aleatoria | ✅ |
 | 10 | Calculadora | ✅ |
 | 11 | Hook personalizado para la calculadora | ✅ |
+| 12 | Color aleatorio con confirmación | ✅ |
 ---
 
 ## Práctica 1 – Hola mundo
@@ -416,3 +417,24 @@ Separé el **tema** (cómo se ve) de las **constantes** (qué teclas hay y en qu
 
 **Problemas encontrados:**
 Ninguno.
+
+## Práctica 12 – Color aleatorio con confirmación
+
+**Procedimiento:**
+
+1. Creé `src/screens/ColorAleatorioScreen.tsx` con una lista `COLORES` de nombres de color CSS (`"lightblue"`, `"khaki"`…) al principio del archivo y un estado `fondo` (`useState("white")`) con el color que se ve.
+2. Apliqué el fondo en el `SafeAreaView` con un array de estilos: la parte fija en el `StyleSheet` y el color en línea, `{ backgroundColor: fondo }`.
+3. El botón **Cambiar de color** (`BotonControl`) llama a `cambiarColor`, que sortea un color con `Math.floor(Math.random() * COLORES.length)` dentro de un `do...while` para no proponer el que ya está puesto.
+4. El color sorteado se guarda en una variable local, `propuesto`, y no en un estado, porque solo hace falta mientras la alerta está abierta.
+5. Muestro la propuesta con `Alert.alert("Cambiar color", "¿Aplicar el fondo «...»?", [...])` y dos botones: **Cancelar**, con `style: "cancel"` y sin `onPress`, y **Aceptar**, con `onPress: () => setFondo(propuesto)`. Solo al aceptar cambia el estado; al cancelar no se llama a `setFondo` y el fondo se queda como estaba.
+6. Añadí la ruta `src/app/practica12.tsx` y la entrada de la práctica en `PRACTICAS` para que aparezca en el índice.
+7. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** cada pulsación propone un color distinto del actual. Con «Aceptar» cambia el fondo y el texto «Fondo actual»; con «Cancelar» (o tocando fuera de la alerta en Android) no cambia nada.
+
+**Captura:** ![P12](capturas/p12.png)
+
+**Problemas encontrados:**
+Sin problemas.
+
+**Estado:** ✅ Terminada

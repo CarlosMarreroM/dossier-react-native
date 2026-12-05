@@ -41,4 +41,9 @@ export const PRACTICAS: Practica[] = [
         titulo: "Calculadora y hook personalizado",
         ruta: "/practica10",
     },
+    {
+        numero: "12",
+        titulo: "Color aleatorio con confirmación",
+        ruta: "/practica12",
+    },
 ];
