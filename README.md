@@ -34,6 +34,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 14 | Borde activado por Switch | ✅ |
 | 15 | Completar el formulario | ✅ |
 | 16 | Lista de productos | ✅ |
+| 17 | Tarjetas para calcular el IMC | ✅ |
 ---
 
 ## Práctica 1 – Hola mundo
@@ -526,6 +527,31 @@ Sin problemas.
 **Resultado:** la pantalla muestra la cabecera «Lista Productos» centrada y, debajo, los productos con su nombre, precio y stock, con el fondo alternando entre blanco y azul claro. La cabecera forma parte de la lista, así que se desplaza junto con las filas al hacer scroll.
 
 **Captura:** ![P16](capturas/p16.png)
+
+**Problemas encontrados:**
+
+Ninguno.
+
+**Estado:** ✅ Terminada
+
+## Práctica 17 – Tarjetas para calcular el IMC
+
+**Procedimiento:**
+
+1. Creé el componente `src/components/CardPersona.tsx`, que recibe por props su `id` y la función `onEliminar`. El nombre, la altura y el peso son estados locales (`useState`) de cada tarjeta, conectados a tres `TextInput` controlados: la altura en centímetros con `keyboardType="number-pad"` y el peso en kilos con `keyboardType="decimal-pad"`.
+2. Añadí a la tarjeta un `BotonControl` «Eliminar» con `onPress={() => onEliminar(id)}`, para que la tarjeta avise al padre de cuál hay que borrar sin borrarse ella misma.
+3. Creé la pantalla `src/screens/TarjetasImcScreen.tsx`. Su único estado es `ids`, un array de números: el padre sabe qué tarjetas hay, pero no sus datos.
+4. Para generar ids que nunca se repitan usé un contador con `useRef` (`siguienteId`), que se conserva entre renders sin provocar uno nuevo. No usé `ids.length + 1` porque, con `[1, 2, 3]` y borrando la 2, daría otra vez 3.
+5. Añadí un botón flotante «+» abajo a la derecha (`TouchableOpacity` con `position: "absolute"`) que añade el id nuevo con `setIds((actual) => [...actual, nuevo])`. La función `eliminar(id)` quita una tarjeta con `setIds((actual) => actual.filter((x) => x !== id))` y se pasa a cada tarjeta como `onEliminar`.
+6. Pinté las tarjetas con un `FlatList`: `data={ids}`, `keyExtractor={(id) => String(id)}` para que cada tarjeta tenga una clave estable (su id, no su posición), `ItemSeparatorComponent` para separarlas y `ListEmptyComponent` para el mensaje cuando no hay ninguna. Con `keyboardShouldPersistTaps="handled"` los botones responden a la primera aunque el teclado esté abierto.
+7. En `CardPersona` calculé el IMC como valor derivado en cada render: paso la altura a metros (`alturaCm / 100`), cambio la coma del peso por un punto y aplico `peso / (altura * altura)`. Antes valido los datos: si falta alguno, si la altura no está entre 50 y 250 cm o si el peso no es mayor que 0, se muestra un aviso en vez de calcular, así nunca se divide entre cero.
+8. Como extra, la función `describirImc` redondea el IMC a un decimal y muestra su categoría según la OMS (bajo peso, normal, sobrepeso u obesidad) en un color distinto.
+9. Añadí la ruta `src/app/practica17.tsx` y la entrada de la práctica en `PRACTICAS` para que aparezca en el índice.
+10. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** cada pulsación del «+» añade una tarjeta «Persona N» con un número que no se repite. Cada tarjeta guarda sus propios datos y calcula su IMC al escribir (por ejemplo, 175 cm y 70 kg dan 22,9, «Normal»). Al eliminar una tarjeta, las demás conservan sus datos porque la clave de cada una es su id y no su posición en la lista.
+
+**Captura:** ![P17](capturas/p17.png)
 
 **Problemas encontrados:**
 
