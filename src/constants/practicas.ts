@@ -46,4 +46,5 @@ export const PRACTICAS: Practica[] = [
         titulo: "Color aleatorio con confirmación",
         ruta: "/practica12",
     },
+    { numero: "13", titulo: "Introducir el color", ruta: "/practica13" },
 ];

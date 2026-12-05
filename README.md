@@ -30,6 +30,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 10 | Calculadora | ✅ |
 | 11 | Hook personalizado para la calculadora | ✅ |
 | 12 | Color aleatorio con confirmación | ✅ |
+| 13 | Introducir el color | ✅ |
 ---
 
 ## Práctica 1 – Hola mundo
@@ -436,5 +437,27 @@ Ninguno.
 
 **Problemas encontrados:**
 Sin problemas.
+
+**Estado:** ✅ Terminada
+
+## Práctica 13 – Introducir el color
+
+**Procedimiento:**
+
+1. Creé el componente `src/components/DialogoTexto.tsx` con un `Modal` (`transparent`, `animationType="fade"`) que muestra, sobre un fondo oscuro semitransparente (`#0008`), una caja con un título, un `TextInput` y dos `BotonControl`: **Cancelar** y **Aceptar**. Lo hice así porque `Alert.prompt()` solo existe en iOS.
+2. Hice `DialogoTexto` controlado: no tiene estado propio y recibe por props `visible`, `valor`, `onChangeText`, `onAceptar`, `onCancelar` y un `error` opcional que se muestra en rojo debajo del campo. `onRequestClose` llama a `onCancelar`, así que el botón «atrás» de Android cierra el diálogo sin cambiar nada.
+3. Configuré el `TextInput` con `autoFocus`, `autoCapitalize="none"` y `autoCorrect={false}` para que el teclado no cambie lo escrito, y con `onSubmitEditing` para que la tecla Intro también acepte. Envolví la caja en un `KeyboardAvoidingView` (`behavior="padding"` en iOS) para que el teclado no tape los botones.
+4. Creé `src/screens/IntroducirColorScreen.tsx` partiendo de la práctica 12, con cuatro estados: `fondo`, `visible`, `colorEscrito` y `error`. El botón **Cambiar de color** llama a `abrirDialogo`, que pone el color actual en el campo y abre el diálogo.
+5. En `aceptar` limpio el texto con `trim().toLowerCase()` y lo valido con `processColor` de `react-native`, que devuelve `null` o `undefined` si React Native no reconoce el color. Si no es válido, guardo el mensaje en `error` y el diálogo sigue abierto; si es válido, llamo a `setFondo` y lo cierro. Al escribir de nuevo, el aviso se borra.
+6. `cancelar` solo cierra el diálogo (`setVisible(false)`), sin llamar a `setFondo`, así que el fondo no cambia.
+7. Añadí la ruta `src/app/practica13.tsx` y la entrada de la práctica en `PRACTICAS` para que aparezca en el índice.
+8. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** al escribir un color válido (`lightblue`, `#ff8800`, `rgb(0, 128, 0)`) y aceptar, cambian el fondo y el texto «Fondo actual». Con un valor no válido (`rojo`) aparece un aviso y el diálogo no se cierra. Al cancelar, el fondo se queda como estaba.
+
+**Captura:** ![P13](capturas/p13.png)
+
+**Problemas encontrados:**
+- **Validar el color.** React Native no avisa si un color no existe: simplemente no lo pinta. Lo solucioné con `processColor`, que devuelve `undefined` cuando no reconoce el color. Como los nombres de color distinguen mayúsculas (`Red` no es válido), paso el texto a minúsculas antes de validarlo.
 
 **Estado:** ✅ Terminada
