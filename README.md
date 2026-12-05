@@ -39,6 +39,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 19 | Insertar emoticonos en el texto | ✅ |
 | 20 | Primer Stack | ✅ |
 | 21 | Stack con tres pantallas | ✅ |
+| 22 | Personalizar la cabecera | ✅ |
 ---
 
 ## Práctica 1 – Hola mundo
@@ -649,6 +650,29 @@ Ninguno.
 **Resultado:** al escribir «Aquilino» y pulsar «Ir a la tercera con el nombre», la tercera pantalla muestra «Hola, Aquilino»; con el campo vacío, muestra «Hola, invitado». La cabecera cambia de título en cada pantalla, y el botón «Volver», la flecha de la cabecera y el botón de atrás de Android devuelven a la primera.
 
 **Captura:** ![P21](capturas/p21.png)
+
+**Problemas encontrados:**
+
+Ninguno.
+
+**Estado:** ✅ Terminada
+
+## Práctica 22 – Personalizar la cabecera
+
+**Procedimiento:**
+
+1. Creé la carpeta `src/app/stack/p22/` con un `_layout.tsx` de `Stack` y dos rutas, `index.tsx` y `segunda.tsx`, que reexportan `CabeceraInicioScreen` y `CabeceraSegundaScreen`.
+2. En el `<Stack>` puse las opciones comunes en `screenOptions`, para que las dos pantallas tengan la misma cabecera: `headerStyle: { backgroundColor: "#216c76" }`, `headerTintColor: "#fff"` (título y botones en blanco), `headerTitleAlign: "center"` y `headerBackVisible: false`.
+3. En cada `<Stack.Screen>` puse solo lo que cambia, el título: `title: "Carlos Marrero"` en `index` y `title: "Segunda pantalla"` en `segunda`. Las `options` de una pantalla se suman a `screenOptions` y, si repiten una opción, ganan.
+4. En `CabeceraInicioScreen` un `BotonControl` navega con `router.push("/stack/p22/segunda")`.
+5. Como la cabecera ya no tiene flecha, en `CabeceraSegundaScreen` añadí un `BotonControl` «Volver» con `router.back()`.
+6. Comparé las formas de volver: la flecha no aparece, pero el botón de atrás de Android y el deslizamiento desde el borde izquierdo en iOS siguen funcionando. `headerBackVisible` solo oculta el dibujo del botón, no la navegación.
+7. Añadí la entrada `/stack/p22` en `PRACTICAS`.
+8. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** la cabecera se ve verde azulada con el título en blanco y centrado («Carlos Marrero» en la primera pantalla y «Segunda pantalla» en la segunda), y sin flecha de volver. Aun así, se puede volver con el botón, con el atrás de Android o con el gesto de iOS.
+
+**Captura:** ![P22](capturas/p22.png)
 
 **Problemas encontrados:**
 
