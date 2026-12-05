@@ -32,6 +32,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 12 | Color aleatorio con confirmación | ✅ |
 | 13 | Introducir el color | ✅ |
 | 14 | Borde activado por Switch | ✅ |
+| 15 | Completar el formulario | ✅ |
 ---
 
 ## Práctica 1 – Hola mundo
@@ -483,5 +484,28 @@ Sin problemas.
 **Problemas encontrados:**
 
 - **El `Switch` salía a la izquierda en iOS.** En Android estaba centrado, pero en iOS aparecía pegado al borde izquierdo aunque el contenedor tenía `alignItems: "center"`. En el código de React Native (`Switch.js`) vi que en iOS el `Switch` añade por defecto `alignSelf: "flex-start"`, y `alignSelf` de un hijo tiene prioridad sobre el `alignItems` del padre. Lo solucioné pasándole `style={{ alignSelf: "center" }}` (en `styles.interruptor`), que se aplica después y sustituye al de por defecto.
+
+**Estado:** ✅ Terminada
+
+## Práctica 15 – Completar el formulario
+
+**Procedimiento:**
+
+1. Creé `src/screens/FormularioPersonaScreen.tsx` con el tipo `DatosPersona` (`nombre`, `edad`, `casado` y `jubilado`) y un único estado `datos` que empieza con `DATOS_INICIALES`. Guardé la edad como texto porque `TextInput` siempre devuelve texto.
+2. Escribí la función genérica `cambiarCampo<K extends keyof DatosPersona>(campo, valor)`, que copia el objeto con `{ ...actual, [campo]: valor }` y cambia solo ese campo. TypeScript solo acepta nombres de campos que existen y un valor del tipo correcto (texto para `nombre`, booleano para `casado`).
+3. Añadí dos `TextInput` controlados para el nombre y la edad. El de la edad usa `keyboardType="number-pad"` y `maxLength={3}`.
+4. Añadí el `Switch` de `jubilado` del ejemplo y el `Switch` nuevo de `casado`, cada uno en una fila (`flexDirection: "row"`) con su etiqueta. Los dos llaman a `cambiarCampo`.
+5. En `enviar` cierro el teclado con `Keyboard.dismiss()` y valido los datos: el nombre (sin espacios, con `trim()`) no puede estar vacío, y la edad tiene que ser un número entero de 0 o más (`Number.isInteger`). Antes compruebo que la edad no esté vacía, porque `Number("")` devuelve `0`. Si algo falla, guardo el mensaje en `error` y se muestra en rojo; al volver a escribir, el aviso se borra.
+6. Si los datos son válidos, guardo una copia en el estado `resumen`, que muestra los cuatro campos (los booleanos como «Sí» o «No»). El resumen solo se actualiza al pulsar **Enviar**, no mientras se escribe.
+7. Añadí la ruta `src/app/practica15.tsx` y la entrada de la práctica en `PRACTICAS` para que aparezca en el índice.
+8. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** al rellenar el formulario y pulsar **Enviar** aparece el resumen con el nombre, la edad, si está casado y si está jubilado. Con el nombre vacío o una edad no válida aparece un aviso y el resumen no cambia.
+
+**Captura:** ![P15](capturas/p15.png)
+
+**Problemas encontrados:**
+
+- **Una edad vacía se aceptaba como 0.** `Number("")` devuelve `0`, que es un entero válido, así que el formulario se enviaba sin edad. Lo solucioné comprobando primero que el texto de la edad no esté vacío.
 
 **Estado:** ✅ Terminada

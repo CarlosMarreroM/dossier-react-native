@@ -52,4 +52,5 @@ export const PRACTICAS: Practica[] = [
         titulo: "Borde activado por Switch",
         ruta: "/practica14",
     },
+    { numero: "15", titulo: "Completar el formulario", ruta: "/practica15" },
 ];
