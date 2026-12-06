@@ -76,4 +76,5 @@ export const PRACTICAS: Practica[] = [
         titulo: "Personalizar la cabecera",
         ruta: "/stack/p22",
     },
+    { numero: "23", titulo: "Lista de tareas", ruta: "/stack/p23" },
 ];
