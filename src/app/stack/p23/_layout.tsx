@@ -11,6 +11,8 @@ export default function StackP23Layout() {
         <TareasProvider>
             <Stack>
                 <Stack.Screen name="index" options={{ title: "Tareas" }} />
+                {/* El título final lo pone la propia pantalla: «Nueva tarea» o «Editar tarea» */}
+                <Stack.Screen name="editar" options={{ title: "Tarea" }} />
             </Stack>
         </TareasProvider>
     );

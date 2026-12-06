@@ -2,11 +2,14 @@
  * Práctica 23 · Lista de tareas
  * Listado con FlatList de las tareas guardadas en el contexto. Las completadas
  * se muestran tachadas y con un icono distinto. Al tocar el icono se marca o desmarca
- * la tarea, y la papelera la elimina.
+ * la tarea, y la papelera la elimina. Tocar el texto abre la edición, y el botón
+ * de abajo abre la pantalla para crear una tarea nueva.
  */
 import { Ionicons } from "@react-native-vector-icons/ionicons";
+import { router } from "expo-router";
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import BotonControl from "../components/BotonControl";
 import { useTareas } from "../context/TareasContext";
 
 export default function ListaTareasScreen() {
@@ -42,14 +45,24 @@ export default function ListaTareasScreen() {
                                 color={item.completada ? "#2e9d4f" : "#888"}
                             />
                         </TouchableOpacity>
-                        <Text
-                            style={[
-                                styles.texto,
-                                item.completada && styles.textoCompletado, // false no aplica nada
-                            ]}
+                        <TouchableOpacity
+                            style={styles.zonaTexto}
+                            onPress={() =>
+                                router.push({
+                                    pathname: "/stack/p23/editar",
+                                    params: { id: String(item.id) }, // los parámetros viajan como texto
+                                })
+                            }
                         >
-                            {item.texto}
-                        </Text>
+                            <Text
+                                style={[
+                                    styles.texto,
+                                    item.completada && styles.textoCompletado, // false no aplica nada
+                                ]}
+                            >
+                                {item.texto}
+                            </Text>
+                        </TouchableOpacity>
                         <TouchableOpacity onPress={() => eliminar(item.id)} hitSlop={8}>
                             <Ionicons name="trash-outline" size={24} color="#d64545" />
                         </TouchableOpacity>
@@ -57,6 +70,10 @@ export default function ListaTareasScreen() {
                 )}
                 ItemSeparatorComponent={() => <View style={styles.separador} />}
             />
+            <View style={styles.pie}>
+                {/* Sin params: la pantalla de edición entiende que es una tarea nueva */}
+                <BotonControl titulo="Añadir tarea" onPress={() => router.push("/stack/p23/editar")} />
+            </View>
         </SafeAreaView>
     );
 }
@@ -73,8 +90,10 @@ const styles = StyleSheet.create({
         paddingVertical: 14,
         paddingHorizontal: 20,
     },
+    zonaTexto: {
+        flex: 1, // ocupa el hueco entre el icono y la papelera: toda esa zona abre la edición
+    },
     texto: {
-        flex: 1, // ocupa el hueco entre el icono y la papelera, que queda a la derecha
         fontSize: 17,
     },
     textoCompletado: {
@@ -85,5 +104,11 @@ const styles = StyleSheet.create({
         height: 1,
         backgroundColor: "#e5e5e5",
         marginLeft: 60, // la línea empieza a la altura del texto, no del icono
+    },
+    pie: {
+        alignItems: "center", // botón centrado, debajo de la lista
+        paddingVertical: 12,
+        borderTopWidth: 1,
+        borderTopColor: "#e5e5e5",
     },
 });
