@@ -2,15 +2,15 @@
  * Práctica 23 · Lista de tareas
  * Listado con FlatList de las tareas guardadas en el contexto. Las completadas
  * se muestran tachadas y con un icono distinto. Al tocar el icono se marca o desmarca
- * la tarea, y la papelera la elimina. Tocar el texto abre la edición, y el botón
- * de abajo abre la pantalla para crear una tarea nueva.
+ * la tarea, y la papelera la elimina tras pedir confirmación. Tocar el texto abre la edición,
+ * y el botón de abajo abre la pantalla para crear una tarea nueva. Sin tareas, muestra un aviso.
  */
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { router } from "expo-router";
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BotonControl from "../components/BotonControl";
-import { useTareas } from "../context/TareasContext";
+import { useTareas, type Tarea } from "../context/TareasContext";
 
 export default function ListaTareasScreen() {
     const { tareas, setTareas } = useTareas(); // lee las tareas del proveedor del _layout
@@ -27,6 +27,13 @@ export default function ListaTareasScreen() {
 
     function eliminar(id: number) {
         setTareas((actual) => actual.filter((tarea) => tarea.id !== id)); // se queda con todas menos esa
+    }
+
+    function confirmarEliminar(tarea: Tarea) {
+        Alert.alert("Eliminar tarea", `¿Eliminar «${tarea.texto}»?`, [
+            { text: "Cancelar", style: "cancel" }, // sin onPress: no pasa nada
+            { text: "Eliminar", style: "destructive", onPress: () => eliminar(tarea.id) }, // en rojo; solo aquí se borra
+        ]);
     }
 
     return (
@@ -63,12 +70,20 @@ export default function ListaTareasScreen() {
                                 {item.texto}
                             </Text>
                         </TouchableOpacity>
-                        <TouchableOpacity onPress={() => eliminar(item.id)} hitSlop={8}>
+                        <TouchableOpacity onPress={() => confirmarEliminar(item)} hitSlop={8}>
                             <Ionicons name="trash-outline" size={24} color="#d64545" />
                         </TouchableOpacity>
                     </View>
                 )}
                 ItemSeparatorComponent={() => <View style={styles.separador} />}
+                ListEmptyComponent={
+                    // Solo se pinta cuando data está vacío
+                    <View style={styles.vacia}>
+                        <Ionicons name="checkmark-done-outline" size={48} color="#bbb" />
+                        <Text style={styles.textoVacia}>No hay tareas</Text>
+                    </View>
+                }
+                contentContainerStyle={styles.contenidoLista}
             />
             <View style={styles.pie}>
                 {/* Sin params: la pantalla de edición entiende que es una tarea nueva */}
@@ -104,6 +119,19 @@ const styles = StyleSheet.create({
         height: 1,
         backgroundColor: "#e5e5e5",
         marginLeft: 60, // la línea empieza a la altura del texto, no del icono
+    },
+    contenidoLista: {
+        flexGrow: 1, // el contenido ocupa toda la lista, para poder centrar el aviso de lista vacía
+    },
+    vacia: {
+        flex: 1,
+        alignItems: "center",
+        justifyContent: "center", // aviso en el centro del hueco
+        gap: 8,
+    },
+    textoVacia: {
+        fontSize: 17,
+        color: "#999",
     },
     pie: {
         alignItems: "center", // botón centrado, debajo de la lista

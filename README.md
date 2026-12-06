@@ -40,6 +40,8 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 20 | Primer Stack | ✅ |
 | 21 | Stack con tres pantallas | ✅ |
 | 22 | Personalizar la cabecera | ✅ |
+| 23 | Lista de tareas | ✅ |
+
 ---
 
 ## Práctica 1 – Hola mundo
@@ -677,5 +679,29 @@ Ninguno.
 **Problemas encontrados:**
 
 Ninguno.
+
+**Estado:** ✅ Terminada
+
+## Práctica 23 – Lista de tareas
+
+**Procedimiento:**
+
+1. Creé `src/context/TareasContext.tsx` con el tipo `Tarea` (`id`, `texto`, `completada`), el contexto `TareasContext` creado con `createContext<TareasContexto | null>(null)`, el componente `TareasProvider`, que guarda las tareas en un `useState` y las comparte junto con `setTareas`, y el hook `useTareas()`, que lee el contexto con `useContext` y lanza un error si falta el proveedor.
+2. Creé la carpeta `src/app/stack/p23/` con un `_layout.tsx` que envuelve el `<Stack>` en `<TareasProvider>`. Como el layout no se desmonta al cambiar de pantalla, las tareas se conservan al navegar entre el listado y la edición.
+3. Creé `ListaTareasScreen` (ruta `index.tsx`) con una `FlatList` que lee las tareas con `useTareas()`. Las completadas se muestran con el icono `checkmark-circle` en verde y el texto tachado (`textDecorationLine: "line-through"`); las pendientes, con `ellipse-outline`.
+4. Al tocar el icono, `alternarCompletada` cambia `completada` con `setTareas((actual) => actual.map(...))` y `{ ...tarea, completada: !tarea.completada }`. La papelera abre un `Alert` de confirmación y, si se acepta, `eliminar` quita la tarea con `filter`.
+5. Creé `EditarTareaScreen` (ruta `editar.tsx`), que sirve para crear y para editar. Si recibe el parámetro `id` con `useLocalSearchParams`, lo convierte con `Number(id)` y busca la tarea con `find` para editarla con `map`; si no lo recibe, crea una nueva con `[...actual, nueva]` y el identificador `Date.now()`. Al guardar vuelve al listado con `router.back()`.
+6. Desde el listado, tocar el texto de una tarea navega con `router.push({ pathname: "/stack/p23/editar", params: { id: String(item.id) } })`, y el botón «Añadir tarea» navega sin parámetros. El título de la cabecera («Nueva tarea» o «Editar tarea») lo pone la propia pantalla con `<Stack.Screen options={{ title }} />`.
+7. Añadí `ListEmptyComponent` para mostrar «No hay tareas» cuando la lista está vacía, e impedí guardar tareas vacías con `trim()`.
+8. Añadí la entrada `/stack/p23` en `PRACTICAS`.
+9. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** se pueden añadir, marcar, editar y eliminar tareas. Los cambios hechos en la pantalla de edición se ven en el listado al volver, porque las dos pantallas leen el mismo estado del contexto. Al salir al índice general, el layout se desmonta y las tareas vuelven a las de ejemplo, porque todavía no se guardan en el dispositivo.
+
+**Captura:** ![P23](capturas/p23.png)
+
+**Problemas encontrados:**
+
+En iPhone (iOS 26), la lista empezaba arriba del todo y la primera tarea quedaba debajo de la cabecera. Desde iOS 26 la cabecera es de cristal (Liquid Glass) y la pantalla empieza detrás de ella; en iOS es la lista la que debe dejar ese hueco, pero en React Native `contentInsetAdjustmentBehavior` vale `"never"` por defecto. Lo solucioné poniendo `contentInsetAdjustmentBehavior="automatic"` en la `FlatList` y en el `ScrollView` de la pantalla de edición. Android ignora esta propiedad.
 
 **Estado:** ✅ Terminada
