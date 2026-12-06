@@ -1,9 +1,10 @@
 /**
- * Práctica 23 · Lista de tareas
+ * Práctica 23 · Lista de tareas (ampliado en la práctica 24)
  * Listado con FlatList de las tareas guardadas en el contexto. Las completadas
  * se muestran tachadas y con un icono distinto. Al tocar el icono se marca o desmarca
  * la tarea, y la papelera la elimina tras pedir confirmación. Tocar el texto abre la edición,
  * y el botón de abajo abre la pantalla para crear una tarea nueva. Sin tareas, muestra un aviso.
+ * P24: prop opcional `rutaEditar` para reutilizar la pantalla dentro del Drawer (por defecto, la de la 23).
  */
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { router } from "expo-router";
@@ -12,7 +13,11 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import BotonControl from "../components/BotonControl";
 import { useTareas, type Tarea } from "../context/TareasContext";
 
-export default function ListaTareasScreen() {
+type Props = {
+    rutaEditar?: "/stack/p23/editar" | "/drawer/p24/editar"; // solo rutas de edición que existen
+};
+
+export default function ListaTareasScreen({ rutaEditar = "/stack/p23/editar" }: Props) {
     const { tareas, setTareas } = useTareas(); // lee las tareas del proveedor del _layout
 
     function alternarCompletada(id: number) {
@@ -56,7 +61,7 @@ export default function ListaTareasScreen() {
                             style={styles.zonaTexto}
                             onPress={() =>
                                 router.push({
-                                    pathname: "/stack/p23/editar",
+                                    pathname: rutaEditar,
                                     params: { id: String(item.id) }, // los parámetros viajan como texto
                                 })
                             }
@@ -87,7 +92,7 @@ export default function ListaTareasScreen() {
             />
             <View style={styles.pie}>
                 {/* Sin params: la pantalla de edición entiende que es una tarea nueva */}
-                <BotonControl titulo="Añadir tarea" onPress={() => router.push("/stack/p23/editar")} />
+                <BotonControl titulo="Añadir tarea" onPress={() => router.push(rutaEditar)} />
             </View>
         </SafeAreaView>
     );
