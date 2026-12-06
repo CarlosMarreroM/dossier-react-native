@@ -41,6 +41,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 21 | Stack con tres pantallas | ✅ |
 | 22 | Personalizar la cabecera | ✅ |
 | 23 | Lista de tareas | ✅ |
+| 24 | Drawer con tareas y «About» | ✅ |
 
 ---
 
@@ -703,5 +704,29 @@ Ninguno.
 **Problemas encontrados:**
 
 En iPhone (iOS 26), la lista empezaba arriba del todo y la primera tarea quedaba debajo de la cabecera. Desde iOS 26 la cabecera es de cristal (Liquid Glass) y la pantalla empieza detrás de ella; en iOS es la lista la que debe dejar ese hueco, pero en React Native `contentInsetAdjustmentBehavior` vale `"never"` por defecto. Lo solucioné poniendo `contentInsetAdjustmentBehavior="automatic"` en la `FlatList` y en el `ScrollView` de la pantalla de edición. Android ignora esta propiedad.
+
+**Estado:** ✅ Terminada
+
+## Práctica 24 – Drawer con tareas y «About»
+
+**Procedimiento:**
+
+1. Comprobé en la documentación de Expo que desde el SDK 56 el Drawer viene incluido en `expo-router` (`expo-router/drawer`) y solo necesita `react-native-reanimated`, `react-native-worklets` y `react-native-gesture-handler`, que ya estaban instaladas en el proyecto.
+2. Creé la carpeta `src/app/drawer/p24/` con un `_layout.tsx` que devuelve un `<Drawer>` con dos opciones: `(tareas)` y `about`. En cada `<Drawer.Screen>` puse `title` (texto de la cabecera) y `drawerLabel` (texto de la opción en el menú).
+3. Creé `AboutScreen` (ruta `about.tsx`) con un círculo con mis iniciales, mi nombre y una tarjeta con el curso, el centro y la asignatura. Los datos están en el array `DATOS` con `as const` y se pintan con `map`.
+4. Creé el grupo `src/app/drawer/p24/(tareas)/`. Los paréntesis hacen que la carpeta no aparezca en la URL, así que el listado queda en `/drawer/p24` y la edición en `/drawer/p24/editar`. Su `_layout.tsx` es un `<Stack>` con las pantallas `index` y `editar`.
+5. Reutilicé las pantallas de la práctica 23 sin cambiar su comportamiento: añadí a `ListaTareasScreen` la prop opcional `rutaEditar`, que por defecto vale `"/stack/p23/editar"`, y desde `(tareas)/index.tsx` le paso `"/drawer/p24/editar"`. `EditarTareaScreen` se reutiliza tal cual, porque vuelve con `router.back()`.
+6. Envolví el `<Drawer>` en `<TareasProvider>`, el mismo contexto de la práctica 23. Al ser otro proveedor, tiene su propio `useState` y su lista de tareas es independiente de la de la 23.
+7. Oculté la cabecera del Drawer en la opción «Tareas» con `headerShown: false` para que no salieran dos cabeceras, y añadí el botón ☰ a la cabecera del listado del Stack con `headerLeft: () => <DrawerToggleButton />`.
+8. Añadí la entrada `/drawer/p24` en `PRACTICAS`.
+9. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** el menú lateral se abre con el botón ☰ o deslizando desde el borde izquierdo. La opción «Tareas» abre el Stack con el listado y la edición, que funcionan igual que en la práctica 23, y «Acerca de» muestra mis datos. Al cambiar de opción en el menú, el Stack de tareas no se desmonta, así que se vuelve a la misma pantalla en la que estaba.
+
+**Captura:** ![P24](capturas/p24.png)
+
+**Problemas encontrados:**
+
+`ListaTareasScreen` tenía escrita a mano la ruta `/stack/p23/editar`, así que, si la reutilizaba tal cual en el Drawer, habría abierto la pantalla de edición de la práctica 23. Lo solucioné con la prop opcional `rutaEditar`, que mantiene la ruta de la 23 por defecto.
 
 **Estado:** ✅ Terminada
