@@ -42,6 +42,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 22 | Personalizar la cabecera | ✅ |
 | 23 | Lista de tareas | ✅ |
 | 24 | Drawer con tareas y «About» | ✅ |
+| 25 | Personalización y orientación del Drawer | ✅ |
 
 ---
 
@@ -728,5 +729,35 @@ En iPhone (iOS 26), la lista empezaba arriba del todo y la primera tarea quedaba
 **Problemas encontrados:**
 
 `ListaTareasScreen` tenía escrita a mano la ruta `/stack/p23/editar`, así que, si la reutilizaba tal cual en el Drawer, habría abierto la pantalla de edición de la práctica 23. Lo solucioné con la prop opcional `rutaEditar`, que mantiene la ruta de la 23 por defecto.
+
+**Estado:** ✅ Terminada
+
+## Práctica 25 – Personalización y orientación del Drawer
+
+**Procedimiento:**
+
+1. Creé la carpeta `src/app/drawer/p25/` con la misma estructura que la práctica 24 (el grupo `(tareas)` con su `Stack` y la ruta `about.tsx`), para no tocar la 24. Añadí `"/drawer/p25/editar"` a los valores de la prop `rutaEditar` de `ListaTareasScreen`.
+2. En el `_layout.tsx` del Drawer personalicé el menú con `screenOptions`: `drawerStyle: { width: 200, backgroundColor: "#dcefeb" }`, `drawerActiveTintColor` para el texto de la opción seleccionada, y `headerStyle` y `headerTintColor` para la cabecera. Los valores están en constantes al principio del archivo.
+3. La cabecera del Drawer está oculta en «Tareas» (`headerShown: false`), así que puse el mismo color en `screenOptions` del `Stack` de `(tareas)`. Para que el botón ☰ saliera blanco, le pasé el color que da el Stack: `headerLeft: ({ tintColor }) => <DrawerToggleButton tintColor={tintColor} />`.
+4. En el mismo `_layout.tsx` creé la función `ContenidoMenu`, que recibe las props de `drawerContent` (`DrawerContentComponentProps`) y, dentro de un `DrawerContentScrollView`, pinta un título y las opciones del menú con `<DrawerItemList {...props} />`.
+5. Se la pasé al Drawer con la prop `drawerContent`, controlada por la constante `CONTENIDO_PERSONALIZADO` para poder comparar el menú con y sin contenido personalizado.
+6. Cambié `orientation` en `app.json` de `"portrait"` a `"default"`, porque con `"portrait"` la app estaba bloqueada en vertical y no giraba al rotar el emulador.
+7. Añadí la entrada `/drawer/p25` en `PRACTICAS`.
+8. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e), en vertical y en horizontal.
+
+**Resultado:** el menú mide 200 de ancho, tiene fondo verde claro y la opción seleccionada sale en verde azulado. Al girar el emulador con el menú abierto, el menú sigue abierto y se redibuja con el mismo ancho. En horizontal ocupa una parte menor de la pantalla, porque los 200 son fijos y no un porcentaje.
+
+Con `drawerContent`, el Drawer deja de pintar su contenido por defecto y pinta solo lo que devuelve mi función. Si no incluye `<DrawerItemList {...props} />`, los enlaces a «Tareas» y «Acerca de» desaparecen y el menú solo muestra el título. `DrawerItemList` vuelve a crear esos enlaces a partir de `state` y `descriptors`, que vienen en las props, así que siguen funcionando y respetan `drawerLabel` y los colores de `screenOptions`. Con `CONTENIDO_PERSONALIZADO = false`, el menú vuelve a mostrar solo las dos opciones, sin título.
+
+**Capturas:**
+
+Vertical: ![P25 vertical](capturas/p25.png)
+
+Horizontal: ![P25 horizontal](capturas/p25-horizontal.png)
+
+**Problemas encontrados:**
+
+- Al principio puse `drawerContent` dentro de `screenOptions` y `tsc` dio error: `drawerContent` es una prop del navegador `<Drawer>`, no una opción de cada pantalla. Lo pasé como prop.
+- La app no giraba al rotar el emulador porque `app.json` tenía `"orientation": "portrait"`. Lo cambié a `"default"`, que permite las dos orientaciones en toda la app.
 
 **Estado:** ✅ Terminada

@@ -82,4 +82,9 @@ export const PRACTICAS: Practica[] = [
         titulo: "Drawer con tareas y «About»",
         ruta: "/drawer/p24",
     },
+    {
+        numero: "25",
+        titulo: "Personalización y orientación del Drawer",
+        ruta: "/drawer/p25",
+    },
 ];

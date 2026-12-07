@@ -1,10 +1,11 @@
 /**
- * Práctica 23 · Lista de tareas (ampliado en la práctica 24)
+ * Práctica 23 · Lista de tareas (ampliado en las prácticas 24 y 25)
  * Listado con FlatList de las tareas guardadas en el contexto. Las completadas
  * se muestran tachadas y con un icono distinto. Al tocar el icono se marca o desmarca
  * la tarea, y la papelera la elimina tras pedir confirmación. Tocar el texto abre la edición,
  * y el botón de abajo abre la pantalla para crear una tarea nueva. Sin tareas, muestra un aviso.
  * P24: prop opcional `rutaEditar` para reutilizar la pantalla dentro del Drawer (por defecto, la de la 23).
+ * P25: `rutaEditar` admite también la ruta de edición del Drawer de la práctica 25.
  */
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { router } from "expo-router";
@@ -14,7 +15,7 @@ import BotonControl from "../components/BotonControl";
 import { useTareas, type Tarea } from "../context/TareasContext";
 
 type Props = {
-    rutaEditar?: "/stack/p23/editar" | "/drawer/p24/editar"; // solo rutas de edición que existen
+    rutaEditar?: "/stack/p23/editar" | "/drawer/p24/editar" | "/drawer/p25/editar"; // solo rutas de edición que existen
 };
 
 export default function ListaTareasScreen({ rutaEditar = "/stack/p23/editar" }: Props) {
