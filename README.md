@@ -43,6 +43,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 23 | Lista de tareas | ✅ |
 | 24 | Drawer con tareas y «About» | ✅ |
 | 25 | Personalización y orientación del Drawer | ✅ |
+| 26 | Aplicación de mascotas | ✅ |
 
 ---
 
@@ -759,5 +760,38 @@ Horizontal: ![P25 horizontal](capturas/p25-horizontal.png)
 
 - Al principio puse `drawerContent` dentro de `screenOptions` y `tsc` dio error: `drawerContent` es una prop del navegador `<Drawer>`, no una opción de cada pantalla. Lo pasé como prop.
 - La app no giraba al rotar el emulador porque `app.json` tenía `"orientation": "portrait"`. Lo cambié a `"default"`, que permite las dos orientaciones en toda la app.
+
+**Estado:** ✅ Terminada
+
+## Práctica 26 – Aplicación de mascotas
+
+**Procedimiento:**
+
+1. Creé `src/constants/mascotas.ts` con el tipo `Mascota` (`id`, `nombre`, `especie`, `raza`, `edad`, `sexo`, `descripcion` y `foto`), la lista `MASCOTAS` con 4 gatos y 4 perros y la función `textoEdad`, que escribe «1 año» o «5 años». La especie es el tipo `Especie = "gato" | "perro"`, y los `id` son únicos entre todas las mascotas porque la ficha las busca solo por `id`. Las fotos son remotas: los gatos de thecatapi.com y los perros de dog.ceo.
+2. Puse los colores compartidos en `src/theme/mascotas.ts` (`COLORES_MASCOTAS`), porque los usan el Drawer, el Stack, la tarjeta, la ficha y las pantallas.
+3. Instalé `@react-native-vector-icons/material-design-icons` con `npx expo install`, porque Ionicons no tiene iconos de gato ni de perro y esta familia sí (`cat` y `dog`).
+4. Organicé las rutas en `src/app/drawer/p26/`: un `Stack` exterior en `_layout.tsx` que contiene el grupo `(menu)`, con el `Drawer`, y la ruta dinámica `[id].tsx`. El Stack va por fuera del Drawer para que la ficha se apile encima del menú y la compartan gatos y perros con un solo archivo. En `(menu)` oculté la cabecera del Stack (`headerShown: false`), porque la pone el Drawer.
+5. En `(menu)/_layout.tsx` creé las opciones `gatos` y `perros`, con `drawerIcon: ({ color, size }) => <MaterialDesignIcons name="cat" ... />`, que usa el color que le pasa el Drawer, y los colores de `screenOptions`.
+6. Creé `ListaMascotasScreen`, que recibe la prop `especie`, filtra con `MASCOTAS.filter(...)` y muestra las mascotas en una `FlatList`. Las rutas `gatos.tsx` y `perros.tsx` usan la misma pantalla con `especie="gato"` y `especie="perro"`.
+7. Creé el componente `MascotaCard`, un `TouchableOpacity` con la foto redonda, el nombre, la raza, la edad y una flecha. Recibe `mascota` y `onPress`. Al pulsarla, el listado abre la ficha con `router.push({ pathname: "/drawer/p26/[id]", params: { id: String(item.id) } })`, y Expo Router mete el `id` en la URL: `/drawer/p26/6`.
+8. Creé `DetalleMascotaScreen` para la ruta `[id].tsx`. Lee el `id` con `useLocalSearchParams`, lo convierte con `Number(id)` y busca la mascota con `MASCOTAS.find(...)`. Pone su nombre como título con `<Stack.Screen options={{ title: mascota.nombre }} />` y la muestra con el componente `MascotaDetalle`: foto grande con `aspectRatio: 4 / 3`, nombre, una tarjeta con especie, raza, edad y sexo, cada uno con su icono, y la descripción. Si el `id` no existe, muestra un aviso.
+9. Personalicé el menú con `drawerContent`. La función `ContenidoMenu` pinta, dentro de un `DrawerContentScrollView`, una foto redonda y el título «Mascotas» y, debajo, las opciones con `<DrawerItemList {...props} />`, como en la figura del dossier.
+10. Añadí la entrada `/drawer/p26/gatos` en `PRACTICAS`. Apunta a Gatos porque la carpeta no tiene `index`.
+11. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** el menú lateral muestra la foto, el título «Mascotas» y las opciones Gatos y Perros con su icono. La opción seleccionada sale en naranja. Cada opción muestra su lista de mascotas y, al pulsar una, se abre su ficha encima del menú con el nombre en la cabecera. Al volver, sigues en la misma lista, porque el Drawer se queda debajo en la pila del Stack. Las 8 fichas salen del mismo archivo, `[id].tsx`: solo cambia el `id` de la URL.
+
+**Capturas:**
+
+Menú: ![P26 menú](capturas/p26.png)
+
+Listado: ![P26 listado](capturas/p26-listado.png)
+
+Ficha: ![P26 ficha](capturas/p26-ficha.png)
+
+**Problemas encontrados:**
+
+- Ionicons no tiene iconos de gato ni de perro. Instalé la familia Material Design Icons, del mismo grupo de paquetes `@react-native-vector-icons`.
+- Al instalarla, `npx expo install` añadió su *config plugin* a `app.json`. Lo quité: solo se necesita al compilar la app nativa, y con Ionicons tampoco está, porque la fuente se carga desde JavaScript.
 
 **Estado:** ✅ Terminada
