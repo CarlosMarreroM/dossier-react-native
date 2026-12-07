@@ -44,6 +44,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 24 | Drawer con tareas y «About» | ✅ |
 | 25 | Personalización y orientación del Drawer | ✅ |
 | 26 | Aplicación de mascotas | ✅ |
+| 27 | Tabs combinadas con Stack | ✅ |
 
 ---
 
@@ -793,5 +794,30 @@ Ficha: ![P26 ficha](capturas/p26-ficha.png)
 
 - Ionicons no tiene iconos de gato ni de perro. Instalé la familia Material Design Icons, del mismo grupo de paquetes `@react-native-vector-icons`.
 - Al instalarla, `npx expo install` añadió su *config plugin* a `app.json`. Lo quité: solo se necesita al compilar la app nativa, y con Ionicons tampoco está, porque la fuente se carga desde JavaScript.
+
+**Estado:** ✅ Terminada
+
+## Práctica 27 – Tabs combinadas con Stack
+
+**Procedimiento:**
+
+1. Creé la carpeta `src/app/tabs/p27/` con un `_layout.tsx` de pestañas (`<Tabs>` de `expo-router`) y dos carpetas, `inicio/` y `perfil/`. Cada carpeta tiene su propio `_layout.tsx` con un `Stack` y dos rutas: `index.tsx` (la sección) y `detalle.tsx`.
+2. En el layout de las pestañas puse un `Tabs.Screen` por carpeta, con su `title` y un `tabBarIcon` de Ionicons. El icono usa `focused` para salir relleno en la pestaña activa (`home`) y con contorno en la otra (`home-outline`). Oculté la cabecera de las pestañas (`headerShown: false`) porque cada Stack ya pone la suya.
+3. Creé `SeccionTabScreen`, la pantalla de una sección, que recibe por props el nombre de la sección, su icono y la ruta de su detalle. El botón «Ver detalle» (`BotonControl`) abre el detalle con `router.push(rutaDetalle)` dentro del Stack de esa pestaña.
+4. Creé `DetalleTabScreen`, que recibe la sección y tiene un botón «Volver» con `router.back()`. Las dos pestañas usan las mismas dos pantallas con props distintas.
+5. Usé `SafeAreaView` con `edges={["left", "right"]}`, porque arriba está la cabecera del Stack y abajo la barra de pestañas, que ya dejan su hueco.
+6. Añadí la entrada `/tabs/p27/inicio` en `PRACTICAS`. Apunta a Inicio porque la carpeta no tiene `index`.
+7. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** si abro el detalle en Inicio, cambio a Perfil y vuelvo a Inicio, el detalle sigue abierto, y Perfil sigue en su sección. Cada pestaña tiene su propio Stack con su propia pila de pantallas, así que navegar en una no cambia la otra. La barra de pestañas se queda abajo también en el detalle, porque el Stack va dentro de cada pestaña.
+
+**Capturas:**
+
+Sección: ![P27 sección](capturas/p27.png)
+
+Detalle: ![P27 detalle](capturas/p27-detalle.png)
+
+**Problemas encontrados:**
+Ninguno.
 
 **Estado:** ✅ Terminada
