@@ -5,7 +5,7 @@
  */
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons";
 import { Drawer } from "expo-router/drawer";
-import { COLORES_MASCOTAS } from "../../../../constants/mascotas";
+import { COLORES_MASCOTAS } from "../../../../theme/mascotas";
 
 export default function DrawerP26Layout() {
     return (

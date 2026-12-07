@@ -1,17 +1,10 @@
 /**
  * Datos de la práctica 26 · Aplicación de mascotas.
- * El tipo `Mascota`, la lista de mascotas y los colores. Los usan el Drawer, la tarjeta,
- * el listado (filtrando por especie) y la ficha (buscando por id), por eso están aquí.
+ * El tipo `Mascota` y la lista de mascotas. La usan el listado (filtrando por especie)
+ * y la ficha de detalle (buscando por id), por eso está aquí y no en una pantalla.
+ * También `textoEdad`, que usan la tarjeta y la ficha. Los colores están en theme/mascotas.
  * Fotos remotas: gatos de thecatapi.com y perros de dog.ceo.
  */
-
-export const COLORES_MASCOTAS = {
-    principal: "#d9772b", // cabeceras y opción seleccionada del menú
-    fondo: "#f6f1ec", // fondo de las pantallas
-    tarjeta: "#ffffff",
-    texto: "#333333",
-    textoSecundario: "#777777", // raza, edad y otros datos de apoyo
-} as const;
 
 export type Especie = "gato" | "perro"; // solo admite estos dos textos
 
@@ -25,6 +18,11 @@ export type Mascota = {
     descripcion: string;
     foto: string; // URL de la imagen remota
 };
+
+// «1 año» en singular y «5 años» en plural
+export function textoEdad(edad: number) {
+    return edad === 1 ? "1 año" : `${edad} años`;
+}
 
 export const MASCOTAS: Mascota[] = [
     {
