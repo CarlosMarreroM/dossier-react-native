@@ -87,4 +87,5 @@ export const PRACTICAS: Practica[] = [
         titulo: "Personalización y orientación del Drawer",
         ruta: "/drawer/p25",
     },
+    { numero: "26", titulo: "Aplicación de mascotas", ruta: "/drawer/p26/gatos" }, // no hay index: se abre en Gatos
 ];
