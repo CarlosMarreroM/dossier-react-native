@@ -1,14 +1,25 @@
 /**
- * Práctica 34 · Tienda de productos (pestaña Lista)
+ * Práctica 34 · Tienda de productos (pestaña Lista), ampliado en la práctica 36
  * Lista los productos guardados en SQLite con filtros por nombre, precio mínimo y máximo,
  * y un Switch para ordenar por nombre. Cada cambio en los filtros repite el SELECT parametrizado,
  * y también se repite cada vez que se entra en la pestaña (`useFocusEffect`).
+ * P36: prop opcional `conCategoria` (false por defecto): la consulta usa un LEFT JOIN
+ * y cada fila muestra el nombre de su categoría, para comprobar la asociación.
  */
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { FlatList, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { buscarProductos, prepararTablaProductos, type Producto } from "../db/productos";
+import {
+    buscarProductos,
+    prepararCategoriaEnProductos,
+    prepararTablaProductos,
+    type Producto,
+} from "../db/productos";
+
+type Props = {
+    conCategoria?: boolean; // P36: mostrar la categoría de cada producto
+};
 
 type Filtros = {
     texto: string;
@@ -37,7 +48,7 @@ function aNumero(texto: string): number | null {
     return Number.isFinite(numero) ? numero : null;
 }
 
-export default function BuscarProductosScreen() {
+export default function BuscarProductosScreen({ conCategoria = false }: Props) {
     const [filtros, setFiltros] = useState<Filtros>(FILTROS_INICIALES);
     const [productos, setProductos] = useState<Producto[] | null>(null); // null hasta la primera lectura
     const [error, setError] = useState("");
@@ -57,21 +68,27 @@ export default function BuscarProductosScreen() {
 
     // Lee de la base solo los productos que cumplen los filtros
     const cargarProductos = useCallback(() => {
-        prepararTablaProductos() // por si se entra directamente en esta pestaña sin pasar por «Nuevo»
+        // Por si se entra directamente en esta pestaña sin pasar por «Nuevo»
+        // P36: con categorías, la tabla tiene que estar migrada antes del JOIN
+        const preparar = conCategoria ? prepararCategoriaEnProductos : prepararTablaProductos;
+        preparar()
             .then(() =>
-                buscarProductos({
-                    texto: filtros.texto.trim(),
-                    precioMin: aNumero(filtros.precioMin),
-                    precioMax: aNumero(filtros.precioMax),
-                    ordenarPorNombre: filtros.ordenarPorNombre,
-                }),
+                buscarProductos(
+                    {
+                        texto: filtros.texto.trim(),
+                        precioMin: aNumero(filtros.precioMin),
+                        precioMax: aNumero(filtros.precioMax),
+                        ordenarPorNombre: filtros.ordenarPorNombre,
+                    },
+                    conCategoria,
+                ),
             )
             .then((filas) => {
                 setProductos(filas);
                 setError("");
             })
             .catch(() => setError("No se han podido leer los productos."));
-    }, [filtros]); // función nueva solo cuando cambian los filtros → useFocusEffect vuelve a buscar
+    }, [filtros, conCategoria]); // función nueva solo cuando cambian los filtros → useFocusEffect vuelve a buscar
 
     // Se ejecuta al entrar en la pestaña y, mientras está visible, cada vez que cargarProductos cambia
     useFocusEffect(cargarProductos);
@@ -143,6 +160,12 @@ export default function BuscarProductosScreen() {
                                     <Text style={styles.detalle}>
                                         {textoPrecio(item.precio)} · Stock: {item.stock}
                                     </Text>
+                                    {/* P36: el nombre llega del LEFT JOIN; null = producto guardado sin categoría */}
+                                    {conCategoria && (
+                                        <Text style={[styles.categoria, !item.categoria && styles.sinCategoria]}>
+                                            {item.categoria ?? "Sin categoría"}
+                                        </Text>
+                                    )}
                                 </View>
                                 {descontinuado && <Text style={styles.etiqueta}>Descontinuado</Text>}
                             </View>
@@ -218,6 +241,16 @@ const styles = StyleSheet.create({
     detalle: {
         fontSize: 15,
         color: "#444",
+    },
+    categoria: {
+        fontSize: 14,
+        color: "#2f855a", // el verde de la tienda
+        fontWeight: "600",
+    },
+    sinCategoria: {
+        color: "#999",
+        fontStyle: "italic",
+        fontWeight: "normal",
     },
     etiqueta: {
         fontSize: 12,

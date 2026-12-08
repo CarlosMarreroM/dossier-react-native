@@ -53,6 +53,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 33 | Recuperar personas | ✅ |
 | 34 | Tienda de productos | ✅ |
 | 35 | Crear categorías | ✅ |
+| 36 | Asignar categorías a productos | ✅ |
 
 ---
 
@@ -1021,6 +1022,33 @@ Ninguno.
 **Resultado:** cada categoría guardada aparece en la lista en orden alfabético, con el `id` que le ha dado SQLite. Si repito un nombre exacto, sale el aviso y no se guarda. `UNIQUE` sí distingue mayúsculas, así que «Lácteos» y «lácteos» se aceptan como dos categorías distintas. Las pestañas «Nuevo» y «Lista» muestran los mismos productos que en la práctica 34, porque usan la misma tabla.
 
 **Captura:** ![P35](capturas/p35.png)
+
+**Problemas encontrados:**
+Ninguno.
+
+**Estado:** ✅ Terminada
+
+## Práctica 36 – Asignar categorías a productos
+
+**Procedimiento:**
+
+1. Creé el navegador `src/app/tabs/p36/` con las mismas tres pestañas de la práctica 35, para mantener las pestañas y funciones de la práctica 34 como pide el enunciado. Las prácticas 34 y 35 siguen intactas.
+2. La tabla `productos` ya existía desde la práctica 34, así que no la borré: añadí la columna con una migración. En `src/db/productos.ts`, `prepararCategoriaEnProductos()` prepara las tablas `productos` y `categorias`, lee las columnas con `PRAGMA table_info(productos)` y, solo si falta `categoria_id`, ejecuta `ALTER TABLE productos ADD COLUMN categoria_id INTEGER REFERENCES categorias(id)`. Sin esa comprobación, la segunda vez fallaría con `duplicate column name`. Los productos que ya había se quedan con `categoria_id` a `NULL` (sin categoría).
+3. Guardo la promesa de la migración, igual que en `obtenerBase()`. Así, si dos pestañas la piden a la vez, solo una ejecuta el `ALTER TABLE`.
+4. Añadí `insertarProductoConCategoria()`, con un `INSERT` de cinco parámetros que guarda el `id` de la categoría, no su nombre. `insertarProducto()` de la práctica 34 no cambia, porque en una instalación donde nunca se ha abierto la 36 la columna `categoria_id` no existe. Con `PRAGMA foreign_keys = ON`, SQLite rechaza un `categoria_id` que no esté en `categorias` (`FOREIGN KEY constraint failed`).
+5. Añadí a `NuevoProductoScreen` la prop opcional `conCategoria` (`false` por defecto). Sin ella, el formulario es el de la práctica 34. Con ella:
+   - al entrar se hace la migración;
+   - las categorías se cargan con `useFocusEffect`, porque se crean en otra pestaña que sigue montada;
+   - debajo de «Descontinuado» aparece un `BotonControl` por categoría, y el elegido se resalta con la prop `activo` de la práctica 9.
+6. El `id` elegido se guarda en el campo `categoriaId` del estado del formulario. La categoría es obligatoria: sin ella, el formulario avisa «Elige una categoría.». Si no hay ninguna, indica que hay que crearla en la pestaña «Categorías». Al guardar, el mensaje dice en qué categoría ha quedado el producto.
+7. Para comprobar la asociación, añadí a `buscarProductos()` un segundo parámetro, `conCategoria`, que une las tablas con `FROM productos AS p LEFT JOIN categorias AS c ON c.id = p.categoria_id` y trae `c.nombre AS categoria`. Usé `LEFT JOIN` y no `JOIN` porque `JOIN` oculta los productos sin categoría. Todas las columnas llevan el prefijo `p.`, porque las dos tablas tienen `nombre` y SQLite daría `ambiguous column name`.
+8. Añadí a `BuscarProductosScreen` la misma prop `conCategoria`: cada fila muestra el nombre de su categoría en verde, o «Sin categoría» en gris para los productos antiguos. Los filtros y el orden de la práctica 34 siguen funcionando.
+9. Añadí la entrada `/tabs/p36/nuevo` en `PRACTICAS`.
+10. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** al abrir la práctica 36, la tabla `productos` pasa de 5 a 6 columnas y conserva los productos guardados. Un producto creado con una categoría aparece en «Lista» con el nombre de esa categoría, que se obtiene con el `JOIN` a partir del `id` guardado. Los productos de las prácticas 34 y 35 aparecen como «Sin categoría». Las prácticas 34 y 35 funcionan igual que antes.
+
+**Captura:** ![P36](capturas/p36.png)
 
 **Problemas encontrados:**
 Ninguno.
