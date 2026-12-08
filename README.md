@@ -49,6 +49,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 29 | Localización del dispositivo | ✅ |
 | 30 | Historial de ubicaciones | ✅ |
 | 31 | Contenido web y noticias | ✅ |
+| 32 | Guardar personas | ✅ |
 
 ---
 
@@ -930,5 +931,26 @@ Ninguno.
 
 **Problemas encontrados:**
 En iOS 26 el texto y el botón de la pantalla de noticias quedaban debajo de la cabecera del Stack, que es transparente. Lo solucioné metiendo el contenido en un `ScrollView` (después, la `FlatList`) con `contentInsetAdjustmentBehavior="automatic"`, igual que en las prácticas 23 y 28.
+
+**Estado:** ✅ Terminada
+
+## Práctica 32 – Guardar personas
+
+**Procedimiento:**
+
+1. Instalé SQLite con `npx expo install expo-sqlite`, que eligió la versión compatible con el SDK 58 (`~58.0.18`) y añadió `"expo-sqlite"` a `plugins` en `app.json`. Viene incluido en Expo Go, así que no hace falta una development build.
+2. Creé `src/db/database.ts`, como pide el dossier, para separar el código de la base de datos de las pantallas. Su función `obtenerBase()` abre `dossier.db` con `openDatabaseAsync` solo la primera vez, activa `PRAGMA foreign_keys = ON` y después devuelve siempre la misma conexión. La usarán también las prácticas siguientes.
+3. Creé `src/db/personas.ts` con tres funciones: `prepararTablaPersonas()`, que crea la tabla `personas` (`id INTEGER PRIMARY KEY AUTOINCREMENT`, `nombre TEXT NOT NULL`) con `execAsync` y `CREATE TABLE IF NOT EXISTS`; `insertarPersona()`, que guarda el nombre con `runAsync` y un parámetro `?` y devuelve `lastInsertRowId`; y `contarPersonas()`, que cuenta las filas con `getFirstAsync` y `COUNT(*)`.
+4. Creé `GuardarPersonasScreen`. Al entrar, un `useEffect` prepara la tabla y guarda el número de personas en el estado `total`, que vale `null` mientras la base no está lista. Mientras tanto, el botón «Guardar» no aparece.
+5. El formulario tiene un `TextInput` para el nombre. Al pulsar «Guardar» (o «Hecho» en el teclado), `guardar()` comprueba que el nombre no esté vacío, lo inserta, vuelve a contar las filas en la base y muestra el `id` que ha asignado SQLite. Todo está dentro de un `try/catch`.
+6. Creé la ruta `src/app/practica32.tsx` y añadí la entrada en `PRACTICAS`.
+7. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** cada persona guardada recibe un `id` uno mayor que la anterior y el contador sube. Al salir y volver a entrar en la pantalla, o al cerrar la app, el contador sigue igual: los datos están en la base y `CREATE TABLE IF NOT EXISTS` no crea la tabla otra vez ni borra lo guardado. Con el inspector de las DevTools de Expo (`Shift + M` en la terminal → «Open expo-sqlite») se ve la tabla `personas` con sus filas.
+
+**Captura:** ![P32](capturas/p32.png)
+
+**Problemas encontrados:**
+Ninguno.
 
 **Estado:** ✅ Terminada

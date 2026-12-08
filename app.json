@@ -39,7 +39,8 @@
         {
           "locationWhenInUsePermission": "La app usa tu ubicación para mostrar tus coordenadas actuales."
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,
