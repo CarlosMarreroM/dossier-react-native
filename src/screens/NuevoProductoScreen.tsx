@@ -1,12 +1,13 @@
 /**
  * Práctica 34 · Tienda de productos (pestaña Nuevo)
  * Formulario de alta de un producto alimentario: nombre, precio, stock y descontinuado.
- * Todos los campos viven en un único estado, igual que en el formulario de la práctica 15.
+ * Al entrar prepara la tabla `productos`; al guardar valida los campos y los inserta en SQLite.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Keyboard, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BotonControl from "../components/BotonControl";
+import { insertarProducto, prepararTablaProductos } from "../db/productos";
 
 type DatosProducto = {
     nombre: string;
@@ -25,6 +26,14 @@ const DATOS_INICIALES: DatosProducto = {
 export default function NuevoProductoScreen() {
     const [datos, setDatos] = useState<DatosProducto>(DATOS_INICIALES);
     const [mensaje, setMensaje] = useState("");
+    const [tablaLista, setTablaLista] = useState(false); // false hasta que existe la tabla
+
+    // Al entrar: crear la tabla si no existe (si ya existe, no hace nada ni borra lo guardado)
+    useEffect(() => {
+        prepararTablaProductos()
+            .then(() => setTablaLista(true))
+            .catch(() => setMensaje("No se ha podido preparar la base de datos."));
+    }, []);
 
     // K solo puede ser un campo de DatosProducto, y valor tiene que ser del tipo de ese campo
     function cambiarCampo<K extends keyof DatosProducto>(campo: K, valor: DatosProducto[K]) {
@@ -32,9 +41,34 @@ export default function NuevoProductoScreen() {
         setMensaje("");
     }
 
-    function guardar() {
+    async function guardar() {
         Keyboard.dismiss();
-        setMensaje("Formulario listo. El guardado en SQLite llega en el paso 2."); // provisional
+        const nombre = datos.nombre.trim();
+        const textoPrecio = datos.precio.trim().replace(",", "."); // "1,25" → "1.25": Number no entiende la coma
+        const precio = Number(textoPrecio); // "1.25" → 1.25, "1.2.5" → NaN
+        const stock = Number(datos.stock.trim()); // "12" → 12, "1.5" → 1.5 (no es entero)
+
+        if (nombre === "") {
+            setMensaje("Escribe el nombre del producto.");
+            return;
+        }
+        // Number("") da 0, por eso se comprueba antes que no esté vacío
+        if (textoPrecio === "" || !Number.isFinite(precio) || precio <= 0) {
+            setMensaje("El precio tiene que ser un número mayor que 0.");
+            return;
+        }
+        if (datos.stock.trim() === "" || !Number.isInteger(stock) || stock < 0) {
+            setMensaje("El stock tiene que ser un número entero (0 o más).");
+            return;
+        }
+
+        try {
+            const id = await insertarProducto({ nombre, precio, stock, descontinuado: datos.descontinuado });
+            setDatos(DATOS_INICIALES); // formulario vacío para el siguiente producto
+            setMensaje(`Guardado «${nombre}» con id ${id}.`);
+        } catch {
+            setMensaje("No se ha podido guardar el producto.");
+        }
     }
 
     return (
@@ -78,7 +112,8 @@ export default function NuevoProductoScreen() {
                     />
                 </View>
 
-                <BotonControl titulo="Guardar" onPress={guardar} />
+                {/* Sin la tabla preparada, el botón no aparece */}
+                {tablaLista && <BotonControl titulo="Guardar" onPress={guardar} />}
 
                 {mensaje !== "" && <Text style={styles.mensaje}>{mensaje}</Text>}
             </ScrollView>
