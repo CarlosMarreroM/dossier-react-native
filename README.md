@@ -54,6 +54,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 34 | Tienda de productos | ✅ |
 | 35 | Crear categorías | ✅ |
 | 36 | Asignar categorías a productos | ✅ |
+| 37 | Mostrar las categorías | ✅ |
 
 ---
 
@@ -1049,6 +1050,27 @@ Ninguno.
 **Resultado:** al abrir la práctica 36, la tabla `productos` pasa de 5 a 6 columnas y conserva los productos guardados. Un producto creado con una categoría aparece en «Lista» con el nombre de esa categoría, que se obtiene con el `JOIN` a partir del `id` guardado. Los productos de las prácticas 34 y 35 aparecen como «Sin categoría». Las prácticas 34 y 35 funcionan igual que antes.
 
 **Captura:** ![P36](capturas/p36.png)
+
+**Problemas encontrados:**
+Ninguno.
+
+**Estado:** ✅ Terminada
+
+## Práctica 37 – Mostrar las categorías
+
+**Procedimiento:**
+
+1. Creé el navegador `src/app/tabs/p37/` con las tres pestañas de la práctica 36, que montan los mismos formularios sin cambiar su diseño, y una cuarta, «Por categoría» (`por-categoria.tsx`), con el icono `albums` de Ionicons. La entrada de `PRACTICAS` abre directamente esta pestaña.
+2. En `src/db/categorias.ts` escribí `obtenerCategoriasConProductos()`. Parte de la consulta del dossier, pero con las tablas al revés: `FROM categorias AS c LEFT JOIN productos AS p ON p.categoria_id = c.id`. Con el `JOIN` del dossier (`FROM productos JOIN categorias`), una categoría sin productos desaparecía, y el enunciado pide todas. Con el `LEFT JOIN`, una categoría vacía llega como una fila con las columnas del producto a `NULL`.
+3. El `JOIN` devuelve filas planas, una por cada pareja categoría-producto, con la categoría repetida. Las convierto en un array de `CategoriaConProductos` (`id`, `nombre` y `productos`). Como el `ORDER BY c.nombre COLLATE NOCASE, c.id, p.nombre COLLATE NOCASE` deja juntas las filas de cada categoría, el bucle solo mira la última categoría del array (`categorias.at(-1)`): si la fila es de otra, empieza un grupo nuevo, y si la fila tiene producto (`id` distinto de `null`), lo añade. Puse `c.id` en el orden para que dos categorías que empatan sin mirar mayúsculas no se mezclen.
+4. Creé `CategoriasConProductosScreen`, con una `FlatList` de categorías que se carga con `useFocusEffect`, porque las categorías y los productos se crean en otras pestañas. Antes de leer llama a `prepararCategoriaEnProductos()` de la práctica 36, que asegura que existe la columna `categoria_id`.
+5. Primero mostré los productos de cada categoría con `JSON.stringify(item.productos, null, 2)`, como sugiere el dossier, para comprobar que la agrupación era correcta. Después lo cambié por el diseño final.
+6. Cada categoría es una tarjeta con su nombre, el número de productos y, debajo, sus productos dibujados con `.map()` (son pocos y ya están dentro de la `FlatList`): nombre, stock y precio, y apagados si están descontinuados. Las categorías vacías muestran «Sin productos». Encima de la lista, un contador de categorías.
+7. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** aparecen todas las categorías en orden alfabético, también las que no tienen productos. Debajo de cada una están los productos que se le asignaron en la práctica 36, en orden alfabético. Al crear una categoría o un producto en las otras pestañas y volver, la lista se actualiza. Los productos sin categoría (los de las prácticas 34 y 35) no aparecen aquí, porque no pertenecen a ninguna.
+
+**Captura:** ![P37](capturas/p37.png)
 
 **Problemas encontrados:**
 Ninguno.

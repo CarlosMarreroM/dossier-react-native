@@ -16,6 +16,7 @@ import {
     prepararTablaProductos,
     type Producto,
 } from "../db/productos";
+import { COLORES_TIENDA } from "../theme/tienda";
 
 type Props = {
     conCategoria?: boolean; // P36: mostrar la categoría de cada producto
@@ -244,7 +245,7 @@ const styles = StyleSheet.create({
     },
     categoria: {
         fontSize: 14,
-        color: "#2f855a", // el verde de la tienda
+        color: COLORES_TIENDA.principal,
         fontWeight: "600",
     },
     sinCategoria: {
@@ -255,7 +256,7 @@ const styles = StyleSheet.create({
     etiqueta: {
         fontSize: 12,
         color: "white",
-        backgroundColor: "#c53030",
+        backgroundColor: COLORES_TIENDA.peligro,
         borderRadius: 6,
         paddingHorizontal: 8,
         paddingVertical: 3,
@@ -269,7 +270,7 @@ const styles = StyleSheet.create({
     },
     error: {
         fontSize: 14,
-        color: "#c53030",
+        color: COLORES_TIENDA.peligro,
         paddingHorizontal: 16,
     },
 });

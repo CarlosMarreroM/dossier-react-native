@@ -5,12 +5,13 @@
  */
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { Tabs } from "expo-router";
+import { COLORES_TIENDA } from "../../../theme/tienda";
 
 export default function TabsP37Layout() {
     return (
         <Tabs
             screenOptions={{
-                tabBarActiveTintColor: "#2f855a", // el mismo verde de la tienda
+                tabBarActiveTintColor: COLORES_TIENDA.principal, // texto e icono de la pestaña activa
             }}
         >
             <Tabs.Screen
