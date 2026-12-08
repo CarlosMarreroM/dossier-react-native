@@ -52,6 +52,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 32 | Guardar personas | ✅ |
 | 33 | Recuperar personas | ✅ |
 | 34 | Tienda de productos | ✅ |
+| 35 | Crear categorías | ✅ |
 
 ---
 
@@ -998,6 +999,28 @@ Ninguno.
 **Resultado:** los productos guardados en «Nuevo» aparecen en «Lista» nada más cambiar de pestaña. Al escribir en los filtros, la lista se actualiza mientras escribo. Por ejemplo, con un mínimo de `0,85` y un máximo de `2` solo quedan los productos entre esos dos precios, incluidos los dos extremos. Si el mínimo es mayor que el máximo, no sale ninguno. Con el `Switch` activado, la lista pasa a orden alfabético. `LIKE` no distingue mayúsculas de minúsculas en las letras sin acento: buscar «LE» encuentra «Leche». Con la «ñ» y las vocales acentuadas sí las distingue: «ñ» no encuentra «Ñoquis», y los nombres que empiezan por «Ñ» o por una vocal acentuada mayúscula van al final al ordenar. Es el comportamiento de SQLite sin extensiones.
 
 **Captura:** ![P34](capturas/p34.png)
+
+**Problemas encontrados:**
+Ninguno.
+
+**Estado:** ✅ Terminada
+
+## Práctica 35 – Crear categorías
+
+**Procedimiento:**
+
+1. El dossier pide ampliar la tienda con una pestaña nueva. Para no cambiar la práctica 34, creé otro navegador de pestañas en `src/app/tabs/p35/` con tres rutas. `nuevo.tsx` y `lista.tsx` reutilizan `NuevoProductoScreen` y `BuscarProductosScreen` de la práctica 34, que siguen trabajando con la misma tabla `productos`. `categorias.tsx` es la pestaña nueva.
+2. En `_layout.tsx` copié las dos pestañas de la práctica 34 y añadí una tercera, `Tabs.Screen name="categorias"`, con el título «Categorías» y el icono `pricetags` de Ionicons.
+3. Creé `src/db/categorias.ts`. `prepararTablaCategorias()` crea la tabla del dossier con `CREATE TABLE IF NOT EXISTS categorias (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL UNIQUE)`. La tabla será el lado «1» de la relación 1:N con los productos. Todavía no toqué la tabla `productos`: la columna `categoria_id` se añadirá en la práctica 36 con una migración (`ALTER TABLE`), como recomienda el dossier, sin borrar los productos guardados.
+4. En el mismo archivo escribí `insertarCategoria()`, que guarda el nombre con `runAsync` y un parámetro `?` y devuelve `lastInsertRowId`, y `obtenerCategorias()`, que lee todas las filas con `getAllAsync<Categoria>` ordenadas con `ORDER BY nombre COLLATE NOCASE`.
+5. Creé `CategoriasScreen`, que sigue el patrón de la práctica 33: un `useEffect` prepara la tabla y carga las categorías al entrar, y `guardar()` inserta y después llama a `cargarCategorias()`, que vuelve a leer la tabla. Así, lo que aparece en la lista sale de la base, y se comprueba que las categorías se recuperan.
+6. Como el nombre es `UNIQUE`, SQLite rechaza una categoría repetida y `runAsync` lanza un error con el mensaje `Error code 19: UNIQUE constraint failed: categorias.nombre`. En el `catch` compruebo si el mensaje contiene `UNIQUE` para mostrar «Ya existe la categoría…» en lugar de un error genérico.
+7. Añadí la entrada `/tabs/p35/categorias` en `PRACTICAS`, para que la práctica se abra directamente en la pestaña nueva.
+8. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** cada categoría guardada aparece en la lista en orden alfabético, con el `id` que le ha dado SQLite. Si repito un nombre exacto, sale el aviso y no se guarda. `UNIQUE` sí distingue mayúsculas, así que «Lácteos» y «lácteos» se aceptan como dos categorías distintas. Las pestañas «Nuevo» y «Lista» muestran los mismos productos que en la práctica 34, porque usan la misma tabla.
+
+**Captura:** ![P35](capturas/p35.png)
 
 **Problemas encontrados:**
 Ninguno.
