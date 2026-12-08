@@ -48,6 +48,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 28 | Aplicación Pokémon | ✅ |
 | 29 | Localización del dispositivo | ✅ |
 | 30 | Historial de ubicaciones | ✅ |
+| 31 | Contenido web y noticias | ✅ |
 
 ---
 
@@ -904,5 +905,30 @@ Ninguno.
 
 **Problemas encontrados:**
 Ninguno.
+
+**Estado:** ✅ Terminada
+
+## Práctica 31 – Contenido web y noticias
+
+**Procedimiento:**
+
+1. Instalé WebView con `npx expo install react-native-webview`, que eligió la versión compatible con el SDK 58 (`14.0.1`). Viene incluido en Expo Go, así que no hace falta una development build.
+2. Creé el Stack `src/app/stack/p31/` con dos rutas: `index` («Noticias») y `web` («Página web»).
+3. Creé `PaginaWebScreen`, que recibe `url` y `titulo` por parámetros con `useLocalSearchParams` y muestra la página con `<WebView source={{ uri: url }} />`. El título de la cabecera lo pone la pantalla con `<Stack.Screen options={{ title }} />`. Con `startInLoadingState` y `renderLoading` se ve una rueda mientras carga, y con `renderError`, un mensaje propio si la página no se puede abrir.
+4. En `NoticiasScreen` añadí el botón «Abrir reactnative.dev», que abre la web del ejemplo del dossier en `PaginaWebScreen` con `router.push({ pathname: "/stack/p31/web", params: { url, titulo } })`.
+5. Instalé `fast-xml-parser` con `npx expo install fast-xml-parser` (versión `5.12.1`). Es una biblioteca solo de JavaScript, sin código nativo, así que funciona en Expo Go.
+6. Escribí `obtenerNoticias()`, que descarga la fuente RSS de BBC Mundo con `fetch`, la lee como texto con `respuesta.text()` (no con `.json()`, porque un RSS es XML), la convierte en objetos con `parser.parse(xml)` y se queda con el título, el enlace y la fecha de cada elemento de `rss.channel.item`. En el `XMLParser` usé la opción `isArray` para que `item` sea siempre un array, aunque la fuente traiga una sola noticia.
+7. Mostré las noticias en una `FlatList` con título, fecha y enlace. El botón de la web va en `ListHeaderComponent`, y la rueda de carga, el error con «Reintentar» o el aviso de lista vacía, en `ListEmptyComponent`. Al pulsar una noticia se abre su enlace en `PaginaWebScreen`.
+8. Creé las rutas `src/app/stack/p31/index.tsx` y `web.tsx` y añadí la entrada en `PRACTICAS`.
+9. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** al entrar se ve la lista de noticias de BBC Mundo con su título, su fecha y su enlace. Al pulsar una, su página se abre dentro de la app y se vuelve a la lista con la flecha de la cabecera.
+
+**Fuente RSS:** el dossier no indica ninguna, así que elegí la de BBC Mundo (`https://feeds.bbci.co.uk/mundo/rss.xml`), que es pública, está en español y responde sin bloquear las peticiones.
+
+**Captura:** ![P31](capturas/p31.png)
+
+**Problemas encontrados:**
+En iOS 26 el texto y el botón de la pantalla de noticias quedaban debajo de la cabecera del Stack, que es transparente. Lo solucioné metiendo el contenido en un `ScrollView` (después, la `FlatList`) con `contentInsetAdjustmentBehavior="automatic"`, igual que en las prácticas 23 y 28.
 
 **Estado:** ✅ Terminada
