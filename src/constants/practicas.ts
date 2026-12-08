@@ -95,4 +95,5 @@ export const PRACTICAS: Practica[] = [
         titulo: "Localización del dispositivo",
         ruta: "/practica29",
     },
+    { numero: "30", titulo: "Historial de ubicaciones", ruta: "/practica30" },
 ];

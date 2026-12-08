@@ -47,6 +47,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 27 | Tabs combinadas con Stack | ✅ |
 | 28 | Aplicación Pokémon | ✅ |
 | 29 | Localización del dispositivo | ✅ |
+| 30 | Historial de ubicaciones | ✅ |
 
 ---
 
@@ -876,6 +877,30 @@ Variocolor: ![P28 variocolor](capturas/p28-variocolor.png)
 **Resultado:** al pulsar «Pedir permiso» aparece el diálogo del sistema. Si se acepta, el estado pasa a «Concedido» en verde y «Obtener ubicación» muestra las coordenadas simuladas en el emulador. Al cambiar la posición simulada y volver a pulsar, cambian las coordenadas. Si se rechaza, el estado pasa a «Denegado» y aparece el aviso. Con la ubicación del dispositivo desactivada, se muestra el mensaje de error en lugar de las coordenadas.
 
 **Captura:** ![P29](capturas/p29.png)
+
+**Problemas encontrados:**
+Ninguno.
+
+**Estado:** ✅ Terminada
+
+## Práctica 30 – Historial de ubicaciones
+
+**Procedimiento:**
+
+1. Instalé AsyncStorage con `npx expo install @react-native-async-storage/async-storage`, que eligió la versión compatible con el SDK 58 (`2.2.0`).
+2. Creé una pantalla nueva, `HistorialUbicacionesScreen`, en lugar de modificar `LocalizacionScreen`, para no cambiar la práctica 29, en la que «Obtener ubicación» no pide el permiso. Mantiene el estado del permiso, «Pedir permiso» y «Abrir ajustes» de la práctica 29.
+3. Definí el tipo `Posicion` (`latitud`, `longitud` y `timestamp`) y la constante `CLAVE_HISTORIAL`, la clave de AsyncStorage donde se guarda el array.
+4. Escribí `leerHistorial()`, que lee la clave con `AsyncStorage.getItem` y convierte el texto en array con `JSON.parse`. Si todavía no hay nada guardado, `getItem` devuelve `null` y la función devuelve `[]`.
+5. Escribí `guardarPosicion()`, que recupera el array con `leerHistorial()`, añade la posición nueva con `push` y guarda de nuevo la lista entera con `AsyncStorage.setItem` y `JSON.stringify`. Así no se sustituye el historial por la última ubicación.
+6. Hice que `pedirPermiso()` devuelva `true` si el permiso queda concedido. «Obtener ubicación» (`obtenerYGuardar`) la llama solo si el permiso no está concedido y, si el usuario lo rechaza, no sigue.
+7. Con el permiso concedido, `obtenerYGuardar` lee la posición con `getCurrentPositionAsync`, la guarda con `guardarPosicion()` y muestra en un `Text` la fecha (`toLocaleString("es-ES")`) y las coordenadas de la posición guardada. Todo está dentro de un `try/catch/finally`: si falla la lectura o el guardado, se muestra un error.
+8. Añadí el botón «Historial», que llama a `leerHistorial()` y guarda el array en el estado `historial`. Este estado vale `null` mientras la lista no se ha abierto. La lista es una `FlatList` con `flex: 1`, una cabecera con el número de posiciones y un `ListEmptyComponent` para cuando no hay ninguna. Si la lista está abierta al guardar una posición nueva, se actualiza con el array que devuelve `guardarPosicion()`.
+9. Creé la ruta `src/app/practica30.tsx` y añadí la entrada en `PRACTICAS`.
+10. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** guardé varias posiciones simuladas desde el emulador, cerré la aplicación del todo y la volví a abrir. Al pulsar «Historial» siguen apareciendo todas, en el orden en que se guardaron, porque AsyncStorage las conserva entre ejecuciones.
+
+**Captura:** ![P30](capturas/p30.png)
 
 **Problemas encontrados:**
 Ninguno.
