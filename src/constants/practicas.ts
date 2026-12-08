@@ -99,4 +99,5 @@ export const PRACTICAS: Practica[] = [
     { numero: "31", titulo: "Contenido web y noticias", ruta: "/stack/p31" },
     { numero: "32", titulo: "Guardar personas", ruta: "/practica32" },
     { numero: "33", titulo: "Recuperar personas", ruta: "/practica33" },
+    { numero: "34", titulo: "Tienda de productos", ruta: "/tabs/p34/nuevo" }, // no hay index: se abre en Nuevo
 ];
