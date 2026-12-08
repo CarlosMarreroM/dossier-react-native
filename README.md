@@ -50,6 +50,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 30 | Historial de ubicaciones | ✅ |
 | 31 | Contenido web y noticias | ✅ |
 | 32 | Guardar personas | ✅ |
+| 33 | Recuperar personas | ✅ |
 
 ---
 
@@ -949,6 +950,27 @@ En iOS 26 el texto y el botón de la pantalla de noticias quedaban debajo de la 
 **Resultado:** cada persona guardada recibe un `id` uno mayor que la anterior y el contador sube. Al salir y volver a entrar en la pantalla, o al cerrar la app, el contador sigue igual: los datos están en la base y `CREATE TABLE IF NOT EXISTS` no crea la tabla otra vez ni borra lo guardado. Con el inspector de las DevTools de Expo (`Shift + M` en la terminal → «Open expo-sqlite») se ve la tabla `personas` con sus filas.
 
 **Captura:** ![P32](capturas/p32.png)
+
+**Problemas encontrados:**
+Ninguno.
+
+**Estado:** ✅ Terminada
+
+## Práctica 33 – Recuperar personas
+
+**Procedimiento:**
+
+1. En `src/db/personas.ts` añadí el tipo `Persona` (`id` y `nombre`, las columnas de la tabla) y la función `obtenerPersonas()`, que lee todas las filas con `getAllAsync<Persona>("SELECT id, nombre FROM personas ORDER BY id")`. Las funciones de la práctica 32 no cambian.
+2. Creé una pantalla nueva, `RecuperarPersonasScreen`, en lugar de modificar `GuardarPersonasScreen`, para que las dos prácticas sigan en el índice. Tiene el mismo formulario de la práctica 32.
+3. El estado `personas` guarda el array leído de la base y vale `null` hasta la primera lectura. Al entrar, un `useEffect` prepara la tabla y carga las personas que ya había.
+4. Escribí la función de actualización `cargarPersonas()`, que vuelve a pedir todas las filas a la base y las guarda en el estado. `guardar()` la llama justo después de `insertarPersona()`, así que la lista muestra siempre lo que hay en la tabla.
+5. Mostré las personas en una `FlatList` con `flex: 1`, `keyExtractor` con el `id` de la base, una cabecera con el número de personas y un `ListEmptyComponent` para cuando la tabla está vacía. Cada fila enseña el `id` y el nombre.
+6. Creé la ruta `src/app/practica33.tsx` y añadí la entrada en `PRACTICAS`.
+7. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** al entrar aparecen las personas guardadas en la práctica 32, porque las dos pantallas usan la misma tabla de `dossier.db`. Al guardar una persona nueva, aparece al final de la lista con el siguiente `id`, y el contador de la cabecera sube.
+
+**Captura:** ![P33](capturas/p33.png)
 
 **Problemas encontrados:**
 Ninguno.
