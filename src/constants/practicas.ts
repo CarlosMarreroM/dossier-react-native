@@ -89,4 +89,5 @@ export const PRACTICAS: Practica[] = [
     },
     { numero: "26", titulo: "Aplicación de mascotas", ruta: "/drawer/p26/gatos" }, // no hay index: se abre en Gatos
     { numero: "27", titulo: "Tabs combinadas con Stack", ruta: "/tabs/p27/inicio" }, // no hay index: se abre en Inicio
+    { numero: "28", titulo: "Aplicación Pokémon", ruta: "/stack/p28" },
 ];
