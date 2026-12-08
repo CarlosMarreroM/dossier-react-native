@@ -11,6 +11,7 @@ export const COLORES_POKEMON = {
     texto: "#222222",
     textoSecundario: "#777777", // número de la Pokédex y mensajes
     barraVacia: "#e5e5e5", // fondo de las barras de estadísticas
+    variocolor: "#d4a017", // dorado del botón variocolor activado
 } as const;
 
 // Las claves son las de la API, como en NOMBRES_TIPO

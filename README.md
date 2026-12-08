@@ -45,6 +45,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 25 | Personalización y orientación del Drawer | ✅ |
 | 26 | Aplicación de mascotas | ✅ |
 | 27 | Tabs combinadas con Stack | ✅ |
+| 28 | Aplicación Pokémon | ✅ |
 
 ---
 
@@ -819,5 +820,40 @@ Detalle: ![P27 detalle](capturas/p27-detalle.png)
 
 **Problemas encontrados:**
 Ninguno.
+
+**Estado:** ✅ Terminada
+
+## Práctica 28 – Aplicación Pokémon
+
+**Procedimiento:**
+
+1. Creé `src/api/pokemon.ts` con las funciones HTTP, como sugiere el dossier. La función `pedirJson<T>(url)` hace el `fetch`, devuelve `null` si la API responde 404 (no existe), lanza un error si `respuesta.ok` es `false` (porque `fetch` solo falla por sí mismo cuando no hay conexión) y convierte la respuesta con `respuesta.json()`. Usé `fetch` y no Axios, porque ya viene incluido y el dossier dice que no hace falta instalar nada.
+2. En el mismo archivo definí los tipos que usa la app (`PokemonResumen` y `PokemonDetalle`) y los de las respuestas de la API (`RespuestaLista`, `RespuestaPokemon` y `RespuestaEspecie`). Las funciones convierten unos en otros: capitalizan el nombre, preparan el número de la Pokédex con `padStart(3, "0")` y pasan la altura de decímetros a metros y el peso de hectogramos a kilos. Así las pantallas no dependen de cómo responde la API.
+3. `obtenerListaPokemon()` pide los 151 Pokémon de la primera generación (`TOTAL_POKEMON`) en una sola petición, `/pokemon?limit=151`, de unos 10 KB. Como la lista solo trae `name` y `url`, saco el `id` de la url con `url.split("/").at(-2)` y formo con él la dirección del sprite. No cargué los tipos en las tarjetas, porque harían falta 151 peticiones de unos 320 KB cada una.
+4. `obtenerPokemon(id)` lanza a la vez, con `Promise.all`, las peticiones a `/pokemon/{id}` (tipos, medidas, estadísticas e ilustraciones normal y variocolor) y a `/pokemon-species/{id}` (categoría y descripción en español). De las descripciones en español me quedo con la última, que es la más reciente, y le quito los saltos de línea con `replace(/\s+/g, " ")`.
+5. Puse en `src/constants/pokemon.ts` los nombres en español de los 18 tipos y de las 6 estadísticas, y en `src/theme/pokemon.ts` los colores compartidos (`COLORES_POKEMON`) y el de cada tipo (`COLORES_TIPO`).
+6. Creé el componente `EstadoPeticion`, que recibe `tipo` (`"cargando"`, `"error"` o `"vacio"`), `mensaje` y, opcional, `onReintentar`. Muestra un `ActivityIndicator` o un icono con el mensaje y, si recibe la función, un `BotonControl` «Reintentar». Lo usan la lista y la ficha.
+7. Organicé las rutas en `src/app/stack/p28/`: un `Stack` en `_layout.tsx` con la cabecera roja, `index.tsx` para la lista y la ruta dinámica `[id].tsx` para la ficha.
+8. Creé `ListaPokemonScreen` con tres estados: `pokemons`, `cargando` (empieza en `true`) y `error`. El `useEffect` llama a `obtenerListaPokemon()` y cambia los estados en `.then`, `.catch` y `.finally`. Para reintentar, la función `reintentar()` vuelve a poner la carga y sube un contador `intento` que está en la lista de dependencias del efecto, así que la petición se repite. Los Pokémon se muestran en una `FlatList` con `numColumns={2}`, cada uno en una celda de `width: "50%"`. Si la lista llega vacía, `ListEmptyComponent` muestra un aviso.
+9. Creé el componente `PokemonCard`, un `TouchableOpacity` con el número, el sprite de frente (96 × 96, su tamaño real) y el nombre. Al pulsarlo, la lista abre la ficha con `router.push({ pathname: "/stack/p28/[id]", params: { id: String(item.id) } })`.
+10. Creé `DetallePokemonScreen` para la ruta `[id].tsx`. Lee el `id` con `useLocalSearchParams` y lo pide con el mismo patrón de estados que la lista, con `[id, intento]` como dependencias. Si falla la conexión, muestra el error con «Reintentar». Si la API responde 404, muestra «No existe ningún Pokémon con el número…» sin botón, porque reintentar no lo arreglaría. Cuando llegan los datos, pone el nombre como título con `<Stack.Screen options={{ title: ... }} />`.
+11. Creé el componente `FichaPokemon`, que solo dibuja. Muestra la ilustración oficial sobre un fondo del color del primer tipo con un 20 % de opacidad (el color más `"33"`), el número, el nombre y la categoría, las etiquetas de tipo con su color, la altura y el peso, la descripción y las estadísticas base con barras de ancho `valor / 255 × 100 %`.
+12. Añadí a la ficha un botón «Variocolor» flotando en la esquina de la ilustración (`position: "absolute"`). Un estado `variocolor` elige entre `imagen` e `imagenVariocolor`, y el botón se pone dorado mientras está activado. Si la API no tiene la versión variocolor, el botón no aparece.
+13. Añadí la entrada `/stack/p28` en `PRACTICAS`.
+14. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** al abrir la práctica sale un momento la rueda de carga y después la cuadrícula con los 151 Pokémon. Las imágenes se van descargando según se hace scroll, porque `FlatList` solo dibuja lo que se ve. Al pulsar uno se abre su ficha con su nombre en la cabecera y los datos en español, y el botón cambia entre la ilustración normal y la variocolor. Sin conexión, la lista y la ficha muestran el error y se recuperan con «Reintentar». Las 151 fichas salen del mismo archivo, `[id].tsx`.
+
+**Capturas:**
+
+Lista: ![P28 lista](capturas/p28.png)
+
+Ficha: ![P28 ficha](capturas/p28-ficha.png)
+
+Variocolor: ![P28 variocolor](capturas/p28-variocolor.png)
+
+**Problemas encontrados:**
+
+- Al principio, el `useEffect` llamaba a una función `cargarLista()` que empezaba con `setCargando(true)`. El linter dio el error `react-hooks/set-state-in-effect`: cambiar el estado nada más empezar un efecto provoca un renderizado de más. Lo resolví cambiando el estado solo en los callbacks de la promesa (`.then`, `.catch` y `.finally`), cuando llega la respuesta, y moviendo lo de volver a cargar a `reintentar()`, que se ejecuta al pulsar el botón y repite el efecto con el contador `intento`.
 
 **Estado:** ✅ Terminada

@@ -2,6 +2,7 @@
  * Funciones HTTP de la práctica 28 · Aplicación Pokémon.
  * Piden los datos a PokeAPI con `fetch` y los convierten a nuestros propios tipos,
  * así las pantallas no dependen de cómo responde la API.
+ * La ficha incluye también la ilustración variocolor (shiny), si la API la tiene.
  */
 
 const URL_API = "https://pokeapi.co/api/v2";
@@ -32,6 +33,7 @@ export type PokemonDetalle = {
     peso: number; // en kilos
     estadisticas: { clave: string; valor: number }[]; // clave en inglés ("attack"), valor base
     imagen: string; // ilustración oficial, 475 × 475
+    imagenVariocolor: string | null; // la misma en variocolor; null si la API no la tiene
 };
 
 // ---------- Lo que responde la API (solo los campos que leemos) ----------
@@ -47,7 +49,8 @@ type RespuestaPokemon = {
     weight: number; // en hectogramos
     types: { type: { name: string } }[];
     stats: { base_stat: number; stat: { name: string } }[];
-    sprites: { other: { "official-artwork": { front_default: string } } }; // el nombre lleva guion: va entre comillas
+    // El nombre lleva guion: va entre comillas
+    sprites: { other: { "official-artwork": { front_default: string; front_shiny: string | null } } };
 };
 
 type RespuestaEspecie = {
@@ -122,5 +125,6 @@ export async function obtenerPokemon(id: string): Promise<PokemonDetalle | null>
         peso: pokemon.weight / 10, // 69 hg → 6.9 kg
         estadisticas: pokemon.stats.map((s) => ({ clave: s.stat.name, valor: s.base_stat })),
         imagen: pokemon.sprites.other["official-artwork"].front_default,
+        imagenVariocolor: pokemon.sprites.other["official-artwork"].front_shiny,
     };
 }

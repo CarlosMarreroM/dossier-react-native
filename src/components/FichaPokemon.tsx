@@ -2,9 +2,12 @@
  * Componente FichaPokemon (práctica 28).
  * Ficha completa de un Pokémon: ilustración sobre el color de su tipo, número, nombre,
  * categoría, etiquetas de tipo, altura y peso, descripción y estadísticas base con barras.
+ * Un botón en la esquina de la ilustración cambia entre la versión normal y la variocolor.
  * Props: `pokemon`, con todos los datos ya convertidos por api/pokemon.ts.
  */
-import { Image, StyleSheet, Text, View } from "react-native";
+import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons";
+import { useState } from "react";
+import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import type { PokemonDetalle } from "../api/pokemon";
 import { ESTADISTICA_MAXIMA, NOMBRES_ESTADISTICA, NOMBRES_TIPO } from "../constants/pokemon";
 import { COLORES_POKEMON, COLORES_TIPO } from "../theme/pokemon";
@@ -16,13 +19,33 @@ type Props = {
 };
 
 export default function FichaPokemon({ pokemon }: Props) {
+    const [variocolor, setVariocolor] = useState(false); // empieza en la versión normal
     const colorPrincipal = COLORES_TIPO[pokemon.tipos[0]]; // el del primer tipo tiñe el fondo y las barras
+    // Solo se usa la variocolor si está activada y la API la tiene
+    const imagen = variocolor && pokemon.imagenVariocolor ? pokemon.imagenVariocolor : pokemon.imagen;
 
     return (
         <View style={styles.contenedor}>
             {/* "33" al final del color = transparencia del 20 % (0x33 = 51 de 255) */}
             <View style={[styles.fondoImagen, { backgroundColor: `${colorPrincipal}33` }]}>
-                <Image source={{ uri: pokemon.imagen }} style={styles.imagen} />
+                <Image source={{ uri: imagen }} style={styles.imagen} />
+
+                {/* Si la API no tiene la variocolor, no hay botón */}
+                {pokemon.imagenVariocolor && (
+                    <TouchableOpacity
+                        style={[styles.botonVariocolor, variocolor && styles.botonVariocolorActivo]}
+                        onPress={() => setVariocolor((actual) => !actual)} // true ↔ false
+                    >
+                        <MaterialDesignIcons
+                            name="creation" // destellos, como en los juegos
+                            size={18}
+                            color={variocolor ? "white" : COLORES_POKEMON.texto}
+                        />
+                        <Text style={[styles.textoVariocolor, variocolor && styles.textoVariocolorActivo]}>
+                            Variocolor
+                        </Text>
+                    </TouchableOpacity>
+                )}
             </View>
 
             <View style={styles.cabecera}>
@@ -92,6 +115,29 @@ const styles = StyleSheet.create({
     imagen: {
         width: TAMANO_IMAGEN,
         height: TAMANO_IMAGEN,
+    },
+    botonVariocolor: {
+        position: "absolute", // fuera del flujo: flota en la esquina sin mover la imagen
+        top: 12,
+        right: 12,
+        flexDirection: "row", // icono y texto en línea
+        alignItems: "center",
+        gap: 4,
+        paddingVertical: 6,
+        paddingHorizontal: 10,
+        borderRadius: 999,
+        backgroundColor: COLORES_POKEMON.tarjeta,
+    },
+    botonVariocolorActivo: {
+        backgroundColor: COLORES_POKEMON.variocolor, // dorado mientras se ve la variocolor
+    },
+    textoVariocolor: {
+        fontSize: 14,
+        fontWeight: "600",
+        color: COLORES_POKEMON.texto,
+    },
+    textoVariocolorActivo: {
+        color: "white",
     },
     cabecera: {
         alignItems: "center",
