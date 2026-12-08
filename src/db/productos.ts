@@ -1,8 +1,18 @@
 /**
  * Tabla `productos` de la tienda (práctica 34).
- * Crea la tabla si no existe e inserta productos con `runAsync` y parámetros.
+ * Crea la tabla si no existe, inserta productos con `runAsync` y parámetros,
+ * y los lee con `getAllAsync`.
  */
 import { obtenerBase } from "./database";
+
+// Una fila tal como sale de la base: con id, y descontinuado como número (0 o 1), no como booleano
+export type Producto = {
+    id: number;
+    nombre: string;
+    precio: number;
+    stock: number;
+    descontinuado: number;
+};
 
 // Lo que llega del formulario ya validado; sin id, porque lo pone SQLite
 export type NuevoProducto = {
@@ -37,4 +47,12 @@ export async function insertarProducto(producto: NuevoProducto): Promise<number>
         producto.descontinuado ? 1 : 0, // SQLite no tiene booleanos: true → 1, false → 0
     );
     return resultado.lastInsertRowId;
+}
+
+// Todos los productos en orden de alta (ids crecientes). Los filtros llegan en el paso siguiente
+export async function obtenerProductos(): Promise<Producto[]> {
+    const db = await obtenerBase();
+    return db.getAllAsync<Producto>(
+        "SELECT id, nombre, precio, stock, descontinuado FROM productos ORDER BY id",
+    ); // [] si la tabla está vacía
 }
