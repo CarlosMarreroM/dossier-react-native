@@ -1,7 +1,7 @@
 /**
  * Tabla `productos` de la tienda (práctica 34).
  * Crea la tabla si no existe, inserta productos con `runAsync` y parámetros,
- * y los lee con `getAllAsync`.
+ * y los busca con un `SELECT` parametrizado que solo lleva los filtros que se usan.
  */
 import { obtenerBase } from "./database";
 
@@ -49,10 +49,41 @@ export async function insertarProducto(producto: NuevoProducto): Promise<number>
     return resultado.lastInsertRowId;
 }
 
-// Todos los productos en orden de alta (ids crecientes). Los filtros llegan en el paso siguiente
-export async function obtenerProductos(): Promise<Producto[]> {
+// Filtros de la búsqueda; null (o texto vacío) = ese filtro no se aplica
+export type FiltrosProductos = {
+    texto: string;
+    precioMin: number | null;
+    precioMax: number | null;
+    ordenarPorNombre: boolean;
+};
+
+export async function buscarProductos(filtros: FiltrosProductos): Promise<Producto[]> {
+    const condiciones: string[] = []; // trozos del WHERE, cada uno con su ?
+    const parametros: (string | number)[] = []; // valor de cada ?, en el mismo orden
+
+    if (filtros.texto !== "") {
+        condiciones.push("nombre LIKE ?");
+        parametros.push(`%${filtros.texto}%`); // % = «cualquier cosa»: el nombre CONTIENE el texto
+    }
+    if (filtros.precioMin !== null) {
+        condiciones.push("precio >= ?");
+        parametros.push(filtros.precioMin);
+    }
+    if (filtros.precioMax !== null) {
+        condiciones.push("precio <= ?");
+        parametros.push(filtros.precioMax);
+    }
+
+    // Sin filtros no hay WHERE; con varios, se unen con AND (tienen que cumplirse todos)
+    const where = condiciones.length > 0 ? `WHERE ${condiciones.join(" AND ")}` : "";
+    // Una columna no puede ir en un ?: el programa elige entre dos textos fijos, nunca lo que escribe el usuario
+    const orden = filtros.ordenarPorNombre
+        ? "ORDER BY nombre COLLATE NOCASE ASC" // NOCASE: «aceite» y «Arroz» se ordenan juntos, sin mirar mayúsculas
+        : "ORDER BY id"; // orden de alta
+
     const db = await obtenerBase();
     return db.getAllAsync<Producto>(
-        "SELECT id, nombre, precio, stock, descontinuado FROM productos ORDER BY id",
-    ); // [] si la tabla está vacía
+        `SELECT id, nombre, precio, stock, descontinuado FROM productos ${where} ${orden}`,
+        parametros, // getAllAsync también acepta los valores de los ? en un array
+    );
 }

@@ -51,6 +51,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 31 | Contenido web y noticias | ✅ |
 | 32 | Guardar personas | ✅ |
 | 33 | Recuperar personas | ✅ |
+| 34 | Tienda de productos | ✅ |
 
 ---
 
@@ -971,6 +972,32 @@ Ninguno.
 **Resultado:** al entrar aparecen las personas guardadas en la práctica 32, porque las dos pantallas usan la misma tabla de `dossier.db`. Al guardar una persona nueva, aparece al final de la lista con el siguiente `id`, y el contador de la cabecera sube.
 
 **Captura:** ![P33](capturas/p33.png)
+
+**Problemas encontrados:**
+Ninguno.
+
+**Estado:** ✅ Terminada
+
+## Práctica 34 – Tienda de productos
+
+**Procedimiento:**
+
+1. Creé la carpeta `src/app/tabs/p34/` con un `_layout.tsx` de pestañas (`<Tabs>` de `expo-router`) y dos rutas: `nuevo.tsx` y `lista.tsx`. A diferencia de la práctica 27, no hay un Stack dentro de cada pestaña, porque ninguna abre otra pantalla, así que dejé la cabecera del propio `Tabs`. Cada `Tabs.Screen` tiene un `title` para la cabecera («Nuevo producto», «Productos»), un `tabBarLabel` más corto y un `tabBarIcon` de Ionicons que sale relleno cuando la pestaña está activa (`focused`).
+2. Creé `src/db/productos.ts`. `prepararTablaProductos()` crea la tabla `productos` del dossier con `CREATE TABLE IF NOT EXISTS`: `precio REAL`, `stock INTEGER` y `descontinuado INTEGER` con `0` o `1`, porque SQLite no tiene booleanos. Usa la misma conexión `obtenerBase()` de la práctica 32.
+3. En el mismo archivo escribí `insertarProducto()`, que guarda un `NuevoProducto` con `runAsync("INSERT INTO productos (nombre, precio, stock, descontinuado) VALUES (?, ?, ?, ?)", ...)` y convierte `descontinuado` de `true`/`false` a `1`/`0`.
+4. Creé `NuevoProductoScreen`, con el formulario en un único estado `datos` y la función `cambiarCampo`, como en la práctica 15: tres `TextInput` (el precio con `keyboardType="decimal-pad"` y el stock con `"number-pad"`) y un `Switch` para «descontinuado». Al entrar, un `useEffect` prepara la tabla; hasta entonces no aparece el botón «Guardar».
+5. `guardar()` valida antes de insertar: el nombre no puede estar vacío, el precio tiene que ser mayor que 0 y el stock un entero de 0 o más. Antes de convertir el precio con `Number` cambio la coma por un punto, porque en un teclado en español se escribe `1,25`. Al guardar, muestro el `id` que devuelve `lastInsertRowId` y vacío el formulario.
+6. Escribí `buscarProductos(filtros)`, que monta el `SELECT` solo con los filtros que se usan. Por cada filtro añade su condición a `condiciones` y su valor a `parametros`, en el mismo orden: `nombre LIKE ?` con el valor `%texto%`, `precio >= ?` y `precio <= ?`. Las condiciones se unen con `AND` y los valores se pasan a `getAllAsync` en un array.
+7. El orden no puede ir en un `?`, porque un parámetro solo sustituye valores, no nombres de columna. Por eso el programa elige entre dos textos fijos: `ORDER BY nombre COLLATE NOCASE ASC` si el `Switch` está activado y `ORDER BY id` (orden de alta) si no. Puse `COLLATE NOCASE` para que «aceite» no quede detrás de «Yogur»: sin él, las minúsculas van después de todas las mayúsculas.
+8. Creé `BuscarProductosScreen`, con un panel de filtros (nombre, precio mínimo y máximo, y el `Switch`) encima de una `FlatList`. Los precios se convierten con `aNumero()`: un campo vacío no filtra, y un texto que no es un número tampoco, pero aparece un aviso.
+9. La lista se carga con `useFocusEffect` y una función `cargarProductos` envuelta en `useCallback` con `[filtros]` como dependencia. Las pestañas no se desmontan al cambiar de una a otra, así que un `useEffect` solo habría leído la tabla la primera vez. `useFocusEffect` la vuelve a leer cada vez que se entra en «Lista» y, mientras está visible, cada vez que cambia un filtro.
+10. Cada fila muestra el nombre, el precio con dos decimales y coma (`toFixed(2)`), y el stock. Los productos descontinuados se ven al 50 % de opacidad y con una etiqueta roja. La `FlatList` tiene un contador como `ListHeaderComponent` y un `ListEmptyComponent` que distingue entre «no hay productos» y «ningún producto cumple los filtros».
+11. Añadí la entrada `/tabs/p34/nuevo` en `PRACTICAS`. Apunta a «Nuevo» porque la carpeta no tiene `index`.
+12. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e).
+
+**Resultado:** los productos guardados en «Nuevo» aparecen en «Lista» nada más cambiar de pestaña. Al escribir en los filtros, la lista se actualiza mientras escribo. Por ejemplo, con un mínimo de `0,85` y un máximo de `2` solo quedan los productos entre esos dos precios, incluidos los dos extremos. Si el mínimo es mayor que el máximo, no sale ninguno. Con el `Switch` activado, la lista pasa a orden alfabético. `LIKE` no distingue mayúsculas de minúsculas en las letras sin acento: buscar «LE» encuentra «Leche». Con la «ñ» y las vocales acentuadas sí las distingue: «ñ» no encuentra «Ñoquis», y los nombres que empiezan por «Ñ» o por una vocal acentuada mayúscula van al final al ordenar. Es el comportamiento de SQLite sin extensiones.
+
+**Captura:** ![P34](capturas/p34.png)
 
 **Problemas encontrados:**
 Ninguno.
