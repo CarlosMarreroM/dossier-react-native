@@ -46,6 +46,7 @@ La app se abre en un índice (`src/app/index.tsx`) con una tarjeta por práctica
 | 26 | Aplicación de mascotas | ✅ |
 | 27 | Tabs combinadas con Stack | ✅ |
 | 28 | Aplicación Pokémon | ✅ |
+| 29 | Localización del dispositivo | ✅ |
 
 ---
 
@@ -855,5 +856,28 @@ Variocolor: ![P28 variocolor](capturas/p28-variocolor.png)
 **Problemas encontrados:**
 
 - Al principio, el `useEffect` llamaba a una función `cargarLista()` que empezaba con `setCargando(true)`. El linter dio el error `react-hooks/set-state-in-effect`: cambiar el estado nada más empezar un efecto provoca un renderizado de más. Lo resolví cambiando el estado solo en los callbacks de la promesa (`.then`, `.catch` y `.finally`), cuando llega la respuesta, y moviendo lo de volver a cargar a `reintentar()`, que se ejecuta al pulsar el botón y repite el efecto con el contador `intento`.
+
+**Estado:** ✅ Terminada
+
+## Práctica 29 – Localización del dispositivo
+
+**Procedimiento:**
+
+1. Instalé la librería de ubicación con `npx expo install expo-location`, que eligió la versión compatible con el SDK 58 (`~58.0.24`).
+2. Añadí en `app.json` el plugin `expo-location` con `locationWhenInUsePermission`, el texto en español que muestra iOS al pedir el permiso. Solo se aplica al compilar la app, no en Expo Go.
+3. Creé `LocalizacionScreen` con cinco estados: `permiso` (`"granted"`, `"denied"` o `"undetermined"`, y `null` mientras se consulta), `puedePreguntar`, `coords`, `buscando` y `mensaje`.
+4. En un `useEffect` llamé a `Location.getForegroundPermissionsAsync()`, que solo consulta el permiso sin mostrar ningún diálogo. Así la pantalla sabe desde el principio si ya estaba concedido.
+5. El botón «Pedir permiso» llama a `Location.requestForegroundPermissionsAsync()`, que muestra el diálogo del sistema. Según la respuesta, muestro un mensaje: concedido, rechazado o bloqueado (`canAskAgain` en `false`). Pedí solo el permiso en primer plano, porque el ejercicio no necesita la ubicación en segundo plano.
+6. Si el permiso está bloqueado, aparece un botón «Abrir ajustes» que llama a `Linking.openSettings()`, porque el sistema ya no vuelve a mostrar el diálogo.
+7. El botón «Obtener ubicación» comprueba primero que el permiso esté concedido. Después llama a `Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High })` dentro de un `try/catch/finally`. Mientras espera muestra un `ActivityIndicator`. Si va bien, guarda `posicion.coords` y muestra la latitud y la longitud con seis decimales (`toFixed(6)`) y la precisión en metros. Si falla, muestra un mensaje de error.
+8. Creé la ruta `src/app/practica29.tsx` y añadí la entrada en `PRACTICAS`.
+9. Comprobé el código con `npm run lint` y `npx tsc --noEmit` y lo probé en Android (Pixel 9 Pro) y en iOS (iPhone 16e), con la posición simulada desde los controles ampliados del emulador.
+
+**Resultado:** al pulsar «Pedir permiso» aparece el diálogo del sistema. Si se acepta, el estado pasa a «Concedido» en verde y «Obtener ubicación» muestra las coordenadas simuladas en el emulador. Al cambiar la posición simulada y volver a pulsar, cambian las coordenadas. Si se rechaza, el estado pasa a «Denegado» y aparece el aviso. Con la ubicación del dispositivo desactivada, se muestra el mensaje de error en lugar de las coordenadas.
+
+**Captura:** ![P29](capturas/p29.png)
+
+**Problemas encontrados:**
+Ninguno.
 
 **Estado:** ✅ Terminada

@@ -33,7 +33,13 @@
           "imageWidth": 76
         }
       ],
-      "expo-image"
+      "expo-image",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "La app usa tu ubicación para mostrar tus coordenadas actuales."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
