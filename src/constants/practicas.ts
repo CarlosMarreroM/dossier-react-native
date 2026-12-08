@@ -96,4 +96,5 @@ export const PRACTICAS: Practica[] = [
         ruta: "/practica29",
     },
     { numero: "30", titulo: "Historial de ubicaciones", ruta: "/practica30" },
+    { numero: "31", titulo: "Contenido web y noticias", ruta: "/stack/p31" },
 ];
