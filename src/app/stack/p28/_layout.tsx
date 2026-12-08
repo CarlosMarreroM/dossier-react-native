@@ -1,6 +1,6 @@
 /**
  * Navegador de la práctica 28 · Aplicación Pokémon.
- * Stack con la cuadrícula de Pokémon (index) y, en el paso siguiente, su ficha de detalle.
+ * Stack con la cuadrícula de Pokémon (index) y la ficha de detalle de cada uno ([id]).
  */
 import { Stack } from "expo-router";
 import { COLORES_POKEMON } from "../../../theme/pokemon";
@@ -14,6 +14,8 @@ export default function StackP28Layout() {
             }}
         >
             <Stack.Screen name="index" options={{ title: "Pokédex" }} />
+            {/* Un solo archivo para los 151. El título final lo pone la pantalla: el nombre */}
+            <Stack.Screen name="[id]" options={{ title: "Pokémon" }} />
         </Stack>
     );
 }

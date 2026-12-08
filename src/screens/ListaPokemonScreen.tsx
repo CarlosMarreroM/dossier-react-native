@@ -2,8 +2,9 @@
  * Práctica 28 · Aplicación Pokémon
  * Cuadrícula con los 151 Pokémon de la primera generación, pedidos a PokeAPI al abrir la pantalla.
  * Mientras llega la respuesta muestra una rueda de carga; si falla, un error con botón para reintentar,
- * y si la lista llega vacía, un aviso.
+ * y si la lista llega vacía, un aviso. Al pulsar una tarjeta, abre su ficha en /stack/p28/[id].
  */
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -55,7 +56,15 @@ export default function ListaPokemonScreen() {
                 renderItem={({ item }) => (
                     // Cada celda mide la mitad exacta: así el 151 (impar) no se estira a todo el ancho
                     <View style={styles.celda}>
-                        <PokemonCard pokemon={item} />
+                        <PokemonCard
+                            pokemon={item}
+                            onPress={() =>
+                                router.push({
+                                    pathname: "/stack/p28/[id]", // la ruta dinámica, tal como se llama el archivo
+                                    params: { id: String(item.id) }, // rellena el [id]: /stack/p28/25
+                                })
+                            }
+                        />
                     </View>
                 )}
                 ListEmptyComponent={<EstadoPeticion tipo="vacio" mensaje="No hay Pokémon que mostrar." />}

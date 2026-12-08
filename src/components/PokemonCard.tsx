@@ -1,9 +1,9 @@
 /**
  * Componente PokemonCard (práctica 28).
- * Tarjeta de la cuadrícula del listado: número de la Pokédex, imagen y nombre.
- * Props: `pokemon`, con su id, nombre e imagen.
+ * Tarjeta pulsable de la cuadrícula del listado: número de la Pokédex, imagen y nombre.
+ * Props: `pokemon`, con su número, nombre e imagen, y `onPress`, qué hacer al pulsarla.
  */
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, TouchableOpacity } from "react-native";
 import type { PokemonResumen } from "../api/pokemon";
 import { COLORES_POKEMON } from "../theme/pokemon";
 
@@ -11,18 +11,18 @@ const TAMANO_IMAGEN = 96; // el tamaño real del sprite: así no se ve borroso
 
 type Props = {
     pokemon: PokemonResumen;
+    onPress: () => void; // la tarjeta no sabe adónde va: lo decide la pantalla
 };
 
-export default function PokemonCard({ pokemon }: Props) {
+export default function PokemonCard({ pokemon, onPress }: Props) {
     return (
-        <View style={styles.tarjeta}>
-            {/* 1 → "001": rellena con ceros por la izquierda hasta 3 cifras */}
-            <Text style={styles.numero}>N.º {String(pokemon.id).padStart(3, "0")}</Text>
+        <TouchableOpacity style={styles.tarjeta} onPress={onPress}>
+            <Text style={styles.numero}>N.º {pokemon.numero}</Text>
             <Image source={{ uri: pokemon.imagen }} style={styles.imagen} />
             <Text style={styles.nombre} numberOfLines={1}>
                 {pokemon.nombre}
             </Text>
-        </View>
+        </TouchableOpacity>
     );
 }
 
